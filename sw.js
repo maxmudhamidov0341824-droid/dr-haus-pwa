@@ -1,9 +1,10 @@
-const CACHE_NAME = "drhaus-pwa-v2";
+const CACHE_NAME = "drhaus-pwa-v5";
 const ASSETS = [
   "./",
   "./index.html",
-  "./buyurtma.html",
+  "./operator.html",
   "./hamshira.html",
+  "./buyurtma.html",
   "./manifest.json",
   "./icon.svg"
 ];

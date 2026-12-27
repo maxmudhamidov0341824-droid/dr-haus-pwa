@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isActiveApproved() {
+      return hasUserDoc()
+        && userDoc().active == true
+        && userDoc().approvalStatus == 'approved';
+    }
+
+    function isDirector() {
+      return isSignedIn() && (
+        request.auth.uid == '61Uc99Xt4jYgPch73rBKmjoLWmU2' ||
+        (isActiveApproved() && userDoc().role == 'direktor')
+      );
+    }
+
+    function isOperator() {
+      return isDirector() || (isActiveApproved() && userDoc().role == 'operator');
+    }
+
+    function isNurse() {
+      return isActiveApproved() && userDoc().role == 'nurse';
+    }
+
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read: if isOperator() || isNurse();
+      allow update: if isOperator()
+        || (
+          isNurse()
+          && resource.data.assignedNurseName == userDoc().fullName
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'completedAt'])
+          && request.resource.data.status == 'completed'
+        );
+      allow delete: if isDirector();
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isOperator());
+      allow create, delete: if isDirector();
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'nurse'
+        && request.resource.data.active == false
+        && request.resource.data.approvalStatus == 'pending';
+      allow update: if isDirector() || (
+        isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.active == resource.data.active
+        && request.resource.data.approvalStatus == resource.data.approvalStatus
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['telegramChatId'])
+      );
+    }
+
+    match /approval_requests/{reqId} {
+      allow read, update, delete: if isDirector();
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.requestedRole == 'nurse'
+        && request.resource.data.status == 'pending';
+    }
+
+    match /audit_logs/{logId} {
+      allow read, update, delete: if isDirector();
+      allow create: if isSignedIn();
+    }
+  }
+}

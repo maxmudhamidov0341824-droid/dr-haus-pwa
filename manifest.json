@@ -1,7 +1,7 @@
 {
   "name": "DR.HAUS — Uy hamshirasi",
   "short_name": "DR.HAUS",
-  "description": "Uy sharoitida hamshiralik xizmati: buyurtma, direktor biriktiruvi va hamshira kabineti.",
+  "description": "Uy sharoitida hamshiralik xizmati: direktor, operator, hamshira va bemor oynalari.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

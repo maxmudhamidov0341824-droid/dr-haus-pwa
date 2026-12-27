@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>DR.HAUS — Operator paneli</title>
+  <style>
+    :root {
+      --bg: #07111f; --panel: rgba(15, 31, 52, 0.85); --border: rgba(110, 231, 183, 0.22);
+      --emerald: #10b981; --text: #e6f1ff; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); padding: 20px;
+      background: radial-gradient(circle at 15% 15%, #0f3b3a 0%, var(--bg) 55%);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+    .glass { background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    a.navlink { text-decoration: none; color: var(--text); padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: rgba(7, 17, 31, 0.7); }
+    input, select, button { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 13.5px; background: rgba(7, 17, 31, 0.85); color: var(--text); }
+    button { background: var(--emerald); color: #04130e; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: rgba(16,185,129,0.16); color: #6ee7b7; }
+    .order { padding: 14px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-top: 12px; display: grid; gap: 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="glass row" style="padding:12px 18px;">
+      <div class="row" style="gap:8px;">
+        <a class="navlink" href="./index.html">Direktor</a>
+        <a class="navlink" href="./operator.html">Operator</a>
+        <a class="navlink" href="./hamshira.html">Hamshira</a>
+        <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
+      </div>
+      <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+    </div>
+
+    <div id="loginCard" class="glass" style="max-width:420px;margin:24px auto;width:100%;">
+      <h2 style="margin:0 0 8px;">Operator kirishi</h2>
+      <form id="loginForm" style="display:grid;gap:12px;">
+        <input id="email" type="email" placeholder="operator@drhaus.uz" required />
+        <input id="password" type="password" placeholder="Parol" required />
+        <button type="submit">Kirish</button>
+      </form>
+      <div id="loginErr" class="muted" style="color:#fda4af;margin-top:10px;"></div>
+    </div>
+
+    <div id="panel" class="hidden" style="display:grid;gap:16px;">
+      <div class="glass row">
+        <div><span class="tag">OPERATOR</span><h2 id="opName" style="margin:6px 0 0;">DR.HAUS</h2></div>
+        <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
+      </div>
+      <div class="glass">
+        <h3 style="margin:0 0 6px;">Buyurtmalarni taqsimlash</h3>
+        <div id="ordersBox">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, orderBy, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
+      authDomain: "dr-haus-3239c.firebaseapp.com",
+      projectId: "dr-haus-3239c",
+      storageBucket: "dr-haus-3239c.firebasestorage.app",
+      messagingSenderId: "758728742150",
+      appId: "1:758728742150:web:ab1a7964f222d4b6b3ba87",
+      measurementId: "G-HF0PL9P9YC"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.Telegram?.WebApp?.ready();
+    window.Telegram?.WebApp?.expand();
+
+    const PAYMENT_METHODS = ["Naqd", "Karta (Click/Payme)", "Terminal"];
+    let nurses = [];
+    let nurseChatMap = {};
+    let latestOrdersSnap = null;
+    let unsubOrders = null, unsubNurses = null;
+
+    function sendWebhook(payload) {
+      if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
+      fetch(TELEGRAM_WEBHOOK_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function cleanup() {
+      [unsubOrders, unsubNurses].forEach((fn) => fn && fn());
+      unsubOrders = unsubNurses = null;
+    }
+
+    function renderOrders() {
+      if (!latestOrdersSnap) return;
+      ordersBox.innerHTML = "";
+      latestOrdersSnap.forEach((d) => {
+        const x = d.data();
+        const amt = Number(x.amount || 0);
+        const payMethod = x.paymentMethod || "Naqd";
+        const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
+        const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
+        const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])].map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`).join("");
+        const div = document.createElement("div");
+        div.className = "order";
+        div.innerHTML = `
+          <div class="row">
+            <strong>${x.patientName || x.patient || "-"}</strong>
+            <div class="row" style="gap:6px;"><span class="tag">${payMethod}</span><span class="tag">${x.status || "new"}</span></div>
+          </div>
+          <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
+          <div>${x.issue || x.drug || ""}</div>
+          <div class="row" style="justify-content:flex-start;">
+            <select class="nurseSel">${options}</select>
+            <select class="paySel">${payOptions}</select>
+            <input class="amtInp" type="number" min="0" value="${amt}" />
+            <button class="assignBtn" type="button">Biriktirish</button>
+          </div>`;
+        div.querySelector(".assignBtn").addEventListener("click", async () => {
+          const nurseName = div.querySelector(".nurseSel").value;
+          const paymentMethod = div.querySelector(".paySel").value;
+          const amount = Number(div.querySelector(".amtInp").value || 0);
+          const nurseShare = Math.round(amount * 0.7);
+          await updateDoc(doc(db, "orders", d.id), {
+            assignedNurseName: nurseName, paymentMethod, amount,
+            nurseShare, clinicShare: Math.round(amount * 0.3),
+            status: "assigned", assignedAt: serverTimestamp()
+          });
+          sendWebhook({
+            event: "assigned", nurseChatId: nurseChatMap[nurseName] || "",
+            patientChatId: x.patientChatId || "", patientName: x.patientName || "",
+            phone: x.phone || "", address: x.address || "", allergy: x.allergy || "yo'q",
+            issue: x.issue || "", assignedNurseName: nurseName, paymentMethod, amount, nurseShare
+          });
+        });
+        ordersBox.appendChild(div);
+      });
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault(); loginErr.textContent = "";
+      try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
+      catch (err) { loginErr.textContent = err.message; }
+    });
+    logoutBtn.addEventListener("click", async () => { cleanup(); await signOut(auth); });
+
+    onAuthStateChanged(auth, async (user) => {
+      cleanup();
+      if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
+      const snap = await getDoc(doc(db, "users", user.uid));
+      const data = snap.data() || {};
+      const allowed = data.active === true && data.approvalStatus === "approved" && (data.role === "operator" || data.role === "direktor");
+      if (!snap.exists() || !allowed) {
+        loginErr.textContent = "Faqat tasdiqlangan operator yoki direktor kira oladi.";
+        await signOut(auth); return;
+      }
+      opName.textContent = data.fullName || user.email;
+      loginCard.classList.add("hidden"); panel.classList.remove("hidden");
+
+      unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
+        const list = []; nurseChatMap = {};
+        qs.forEach((d) => {
+          const u = d.data();
+          if (u.active === true && u.approvalStatus === "approved") {
+            const name = u.fullName || u.email || d.id;
+            list.push(name);
+            nurseChatMap[name] = u.telegramChatId || "";
+          }
+        });
+        nurses = list; renderOrders();
+      });
+      unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (qs) => {
+        latestOrdersSnap = qs; renderOrders();
+      });
+    });
+
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; installBtn.classList.remove("hidden"); });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice;
+      deferredPrompt = null; installBtn.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
