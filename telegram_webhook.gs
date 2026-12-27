@@ -1,5 +1,6 @@
 const BOT_TOKEN = "BOTFATHER_TOKEN_SHU_YERGA";
 const DIRECTOR_CHAT_ID = "DIREKTOR_CHAT_ID_SHU_YERGA";
+const NURSE_CHAT_IDS = []; // Masalan: ["123456789", "987654321"]
 
 function sendTg(chatId, text) {
   if (!chatId) return;
@@ -20,16 +21,16 @@ function doPost(e) {
   const amountText = `${Number(data.amount || 0).toLocaleString()} so'm`;
 
   if (eventType === "new_order") {
-    sendTg(
-      DIRECTOR_CHAT_ID,
+    const text =
       `🩺 *DR.HAUS yangi buyurtma*\n` +
       `Bemor: ${data.patientName || "-"}\n` +
       `Tel: ${data.phone || "-"}\n` +
       `Manzil: ${data.address || "-"}\n` +
       `Xizmat: ${data.issue || "-"}\n` +
       `Summa: ${amountText}\n` +
-      `To'lov: ${data.paymentMethod || "Naqd"}`
-    );
+      `To'lov: ${data.paymentMethod || "Naqd"}`;
+    sendTg(DIRECTOR_CHAT_ID, text);
+    NURSE_CHAT_IDS.forEach((id) => sendTg(id, text + `\n\n👉 Hamshira kabinetiga kirib *Qabul qilish* tugmasini bosing.`));
     sendTg(
       data.patientChatId,
       `✅ *Buyurtmangiz qabul qilindi*\n` +
@@ -43,7 +44,7 @@ function doPost(e) {
   if (eventType === "assigned") {
     sendTg(
       data.nurseChatId,
-      `📌 *Sizga yangi buyurtma biriktirildi*\n` +
+      `📌 *Buyurtma sizga biriktirildi*\n` +
       `Bemor: ${data.patientName || "-"}\n` +
       `Tel: ${data.phone || "-"}\n` +
       `Manzil: ${data.address || "-"}\n` +
@@ -58,6 +59,13 @@ function doPost(e) {
       `Manzil: ${data.address || "-"}\n` +
       `To'lov: ${data.paymentMethod || "Naqd"}`
     );
+    sendTg(
+      DIRECTOR_CHAT_ID,
+      `✅ *Hamshira buyurtmani qabul qildi*\n` +
+      `Bemor: ${data.patientName || "-"}\n` +
+      `Hamshira: ${data.assignedNurseName || "-"}\n` +
+      `Summa: ${amountText}`
+    );
   }
 
   if (eventType === "completed") {
@@ -68,7 +76,7 @@ function doPost(e) {
     );
     sendTg(
       DIRECTOR_CHAT_ID,
-      `✔️ *Buyurtma bajarildi*\n` +
+      `✔️ *Buyurtma bajarildi (30% balansga tushdi)*\n` +
       `Bemor: ${data.patientName || "-"}\n` +
       `Hamshira: ${data.assignedNurseName || "-"}\n` +
       `Summa: ${amountText}`

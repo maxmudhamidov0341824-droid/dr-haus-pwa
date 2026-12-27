@@ -59,7 +59,7 @@
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
       <div class="glass">
-        <h3 style="margin:0 0 6px;">Buyurtmalarni taqsimlash</h3>
+        <h3 style="margin:0 0 6px;">Buyurtmalarni taqsimlash va kuzatish</h3>
         <div id="ordersBox">Yuklanmoqda...</div>
       </div>
     </div>
@@ -90,6 +90,7 @@
     const PAYMENT_METHODS = ["Naqd", "Karta (Click/Payme)", "Terminal"];
     let nurses = [];
     let nurseChatMap = {};
+    let nurseUidMap = {};
     let latestOrdersSnap = null;
     let unsubOrders = null, unsubNurses = null;
 
@@ -117,15 +118,21 @@
         const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
         const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
         const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])].map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`).join("");
+        const holdLabel = x.holdStatus === "settled" ? "30% balansga tushgan" : (x.holdStatus === "held" ? "30% ushlab turilibdi" : "30% kutilmoqda");
         const div = document.createElement("div");
         div.className = "order";
         div.innerHTML = `
           <div class="row">
             <strong>${x.patientName || x.patient || "-"}</strong>
-            <div class="row" style="gap:6px;"><span class="tag">${payMethod}</span><span class="tag">${x.status || "new"}</span></div>
+            <div class="row" style="gap:6px;">
+              <span class="tag">${holdLabel}</span>
+              <span class="tag">${payMethod}</span>
+              <span class="tag">${x.status || "new"}</span>
+            </div>
           </div>
           <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
           <div>${x.issue || x.drug || ""}</div>
+          <div class="muted">Qabul qilgan hamshira: <strong>${x.assignedNurseName || "Hali olinmagan"}</strong></div>
           <div class="row" style="justify-content:flex-start;">
             <select class="nurseSel">${options}</select>
             <select class="paySel">${payOptions}</select>
@@ -138,7 +145,9 @@
           const amount = Number(div.querySelector(".amtInp").value || 0);
           const nurseShare = Math.round(amount * 0.7);
           await updateDoc(doc(db, "orders", d.id), {
-            assignedNurseName: nurseName, paymentMethod, amount,
+            assignedNurseName: nurseName,
+            assignedNurseUid: nurseUidMap[nurseName] || x.assignedNurseUid || "",
+            paymentMethod, amount,
             nurseShare, clinicShare: Math.round(amount * 0.3),
             status: "assigned", assignedAt: serverTimestamp()
           });
@@ -174,13 +183,14 @@
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
 
       unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
-        const list = []; nurseChatMap = {};
+        const list = []; nurseChatMap = {}; nurseUidMap = {};
         qs.forEach((d) => {
           const u = d.data();
           if (u.active === true && u.approvalStatus === "approved") {
             const name = u.fullName || u.email || d.id;
             list.push(name);
             nurseChatMap[name] = u.telegramChatId || "";
+            nurseUidMap[name] = d.id;
           }
         });
         nurses = list; renderOrders();

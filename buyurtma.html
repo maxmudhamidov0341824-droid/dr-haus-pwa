@@ -142,9 +142,15 @@
       };
       try {
         await addDoc(collection(db, "orders"), {
-          ...payload, status: "new", source: patientChatId ? "telegram_mini_app" : "pwa",
-          nurseShare: Math.round(totalAmount * 0.7), clinicShare: Math.round(totalAmount * 0.3),
-          assignedNurseName: "", createdAt: serverTimestamp()
+          ...payload,
+          status: "new",
+          holdStatus: "none",
+          source: patientChatId ? "telegram_mini_app" : "pwa",
+          nurseShare: Math.round(totalAmount * 0.7),
+          clinicShare: Math.round(totalAmount * 0.3),
+          assignedNurseUid: "",
+          assignedNurseName: "",
+          createdAt: serverTimestamp()
         });
         if (TELEGRAM_WEBHOOK_URL && !TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) {
           fetch(TELEGRAM_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});

@@ -17,7 +17,7 @@
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     a.navlink { text-decoration: none; color: var(--text); padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: rgba(7, 17, 31, 0.7); }
-    input, button { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 13.5px; background: rgba(7, 17, 31, 0.85); color: var(--text); }
+    input, select, button { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 13.5px; background: rgba(7, 17, 31, 0.85); color: var(--text); }
     button { background: var(--emerald); color: #04130e; font-weight: 700; border: none; cursor: pointer; }
     button.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
     .kpi { font-size: 22px; font-weight: 800; margin-top: 6px; }
@@ -66,11 +66,37 @@
       </div>
       <div id="activeContent" style="display:grid;gap:16px;">
         <div class="grid">
+          <div class="glass"><div class="muted">Hamyon balansi (30% kafolat)</div><div class="kpi" id="kpiWallet">0 UZS</div></div>
           <div class="glass"><div class="muted">Bajarilgan buyurtmalar</div><div class="kpi" id="kpiCount">0</div></div>
           <div class="glass"><div class="muted">Ulushingiz (70%)</div><div class="kpi" id="kpiEarned">0 UZS</div></div>
         </div>
+
         <div class="glass">
-          <h3 style="margin:0 0 6px;">Menga biriktirilgan buyurtmalar</h3>
+          <div class="row">
+            <div>
+              <h3 style="margin:0 0 4px;">Bank kartasi (30% ulush uchun)</h3>
+              <div id="cardStatusText" class="muted">Karta ulanmagan</div>
+            </div>
+            <span class="tag pending" id="cardBadge">Ulanmagan</span>
+          </div>
+          <div class="row" style="justify-content:flex-start;margin-top:12px;">
+            <select id="cardProvider">
+              <option value="Uzcard">Uzcard</option>
+              <option value="Humo">Humo</option>
+            </select>
+            <input id="cardLast4" type="text" maxlength="4" placeholder="Oxirgi 4 raqam (masalan: 8600)" style="width:230px;" />
+            <button id="linkCardBtn" type="button">Kartani ulash</button>
+          </div>
+          <div id="cardMsg" class="muted" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="glass">
+          <h3 style="margin:0 0 6px;">Yangi buyurtmalar (birinchi qabul qilgan oladi)</h3>
+          <div id="newOrdersBox">Yuklanmoqda...</div>
+        </div>
+
+        <div class="glass">
+          <h3 style="margin:0 0 6px;">Mening buyurtmalarim</h3>
           <div id="ordersBox">Yuklanmoqda...</div>
         </div>
       </div>
@@ -80,7 +106,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -99,10 +125,12 @@
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
-    let unsubOrders = null, unsubUser = null;
+    let unsubOrders = null, unsubNew = null, unsubUser = null;
+    let currentUser = null;
+
     function cleanup() {
-      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
-      if (unsubUser) { unsubUser(); unsubUser = null; }
+      [unsubOrders, unsubNew, unsubUser].forEach((fn) => fn && fn());
+      unsubOrders = unsubNew = unsubUser = null;
     }
 
     function sendWebhook(payload) {
@@ -123,6 +151,127 @@
       });
     }
 
+    async function acceptOrderWithHold(orderId, orderData, nurseUid, nurseName, nurseChatId) {
+      const orderRef = doc(db, "orders", orderId);
+      const userRef = doc(db, "users", nurseUid);
+
+      await runTransaction(db, async (tx) => {
+        const [orderSnap, userSnap] = await Promise.all([tx.get(orderRef), tx.get(userRef)]);
+        if (!orderSnap.exists()) throw new Error("Buyurtma topilmadi.");
+        const ord = orderSnap.data();
+        if (ord.status !== "new") throw new Error("Bu buyurtmani boshqa hamshira qabul qilib bo'ldi.");
+
+        const u = userSnap.data() || {};
+        const amount = Number(ord.amount || 0);
+        const clinicShare = Number(ord.clinicShare ?? Math.round(amount * 0.3));
+        const nurseShare = Number(ord.nurseShare ?? Math.round(amount * 0.7));
+        const walletBalance = Number(u.walletBalance || 0);
+
+        if (!u.cardLinked) {
+          throw new Error("Buyurtmani qabul qilish uchun avval bank kartani ulang.");
+        }
+        if (walletBalance < clinicShare) {
+          throw new Error(`Balans yetarli emas. 30% ulush uchun ${clinicShare.toLocaleString()} so'm kerak.`);
+        }
+
+        tx.update(userRef, {
+          walletBalance: walletBalance - clinicShare
+        });
+
+        tx.update(orderRef, {
+          status: "assigned",
+          assignedNurseUid: nurseUid,
+          assignedNurseName: nurseName,
+          clinicShare,
+          nurseShare,
+          holdAmount: clinicShare,
+          holdStatus: "held",
+          assignedAt: serverTimestamp()
+        });
+
+        tx.set(doc(collection(db, "wallet_transactions")), {
+          nurseUid, orderId, type: "hold_30", amount: clinicShare, createdAt: serverTimestamp()
+        });
+      });
+
+      const amount = Number(orderData.amount || 0);
+      const nurseShare = Number(orderData.nurseShare ?? Math.round(amount * 0.7));
+      sendWebhook({
+        event: "assigned",
+        nurseChatId: nurseChatId || "",
+        patientChatId: orderData.patientChatId || "",
+        patientName: orderData.patientName || "",
+        phone: orderData.phone || "",
+        address: orderData.address || "",
+        allergy: orderData.allergy || "yo'q",
+        issue: orderData.issue || "",
+        assignedNurseName: nurseName,
+        paymentMethod: orderData.paymentMethod || "Naqd",
+        amount, nurseShare
+      });
+    }
+
+    async function completeOrderAndSettle(orderId, nurseUid, orderData, nurseName) {
+      const orderRef = doc(db, "orders", orderId);
+      const clinicRef = doc(db, "app_finance", "clinic_balance");
+
+      await runTransaction(db, async (tx) => {
+        const [orderSnap, clinicSnap] = await Promise.all([tx.get(orderRef), tx.get(clinicRef)]);
+        if (!orderSnap.exists()) throw new Error("Buyurtma topilmadi.");
+        const ord = orderSnap.data();
+
+        if (ord.assignedNurseUid !== nurseUid) throw new Error("Bu buyurtma sizga biriktirilmagan.");
+        if (ord.status !== "assigned") throw new Error("Buyurtma allaqachon yakunlangan.");
+
+        const amount = Number(ord.amount || 0);
+        const settleAmount = Number(ord.holdAmount ?? ord.clinicShare ?? Math.round(amount * 0.3));
+        const currentClinicBalance = Number(clinicSnap.exists() ? (clinicSnap.data().totalBalance || 0) : 0);
+
+        tx.update(orderRef, {
+          status: "completed",
+          holdStatus: "settled",
+          settledAmount: settleAmount,
+          completedAt: serverTimestamp()
+        });
+
+        tx.set(clinicRef, {
+          totalBalance: currentClinicBalance + settleAmount,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        tx.set(doc(collection(db, "wallet_transactions")), {
+          nurseUid, orderId, type: "settle_30", amount: settleAmount, createdAt: serverTimestamp()
+        });
+      });
+
+      sendWebhook({
+        event: "completed",
+        patientChatId: orderData.patientChatId || "",
+        patientName: orderData.patientName || "",
+        assignedNurseName: nurseName,
+        amount: Number(orderData.amount || 0)
+      });
+    }
+
+    document.getElementById("linkCardBtn").addEventListener("click", async () => {
+      if (!currentUser) return;
+      const last4 = document.getElementById("cardLast4").value.trim();
+      const provider = document.getElementById("cardProvider").value;
+      const cardMsg = document.getElementById("cardMsg");
+      if (!/^\d{4}$/.test(last4)) {
+        cardMsg.style.color = "#fda4af";
+        cardMsg.textContent = "Iltimos, kartaning oxirgi 4 raqamini kiriting.";
+        return;
+      }
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        cardLinked: true,
+        cardProvider: provider,
+        cardLast4: last4
+      });
+      cardMsg.style.color = "#6ee7b7";
+      cardMsg.textContent = `${provider} •••• ${last4} ulandi.`;
+    });
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault(); loginErr.textContent = "";
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
@@ -135,7 +284,12 @@
       if (!emailVal || passVal.length < 6) { loginErr.textContent = "Email va kamida 6 belgili parol kiriting."; return; }
       try {
         const cred = await createUserWithEmailAndPassword(auth, emailVal, passVal);
-        const profile = { fullName: nameVal, email: emailVal, role: "nurse", approvalStatus: "pending", active: false, createdAt: serverTimestamp() };
+        const profile = {
+          fullName: nameVal, email: emailVal, role: "nurse",
+          approvalStatus: "pending", active: false,
+          cardLinked: false, cardLast4: "", cardProvider: "", walletBalance: 0,
+          createdAt: serverTimestamp()
+        };
         await setDoc(doc(db, "users", cred.user.uid), profile);
         await ensurePendingRequest(cred.user, profile);
       } catch (err) { loginErr.textContent = err.message; }
@@ -145,6 +299,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       cleanup();
+      currentUser = user;
       if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
       const userRef = doc(db, "users", user.uid);
       const snap = await getDoc(userRef);
@@ -154,7 +309,12 @@
         if (r === "direktor") { location.href = "./index.html"; return; }
         if (r === "operator") { location.href = "./operator.html"; return; }
       } else {
-        const fallback = { fullName: user.displayName || user.email, email: user.email, role: "nurse", approvalStatus: "pending", active: false, createdAt: serverTimestamp() };
+        const fallback = {
+          fullName: user.displayName || user.email, email: user.email, role: "nurse",
+          approvalStatus: "pending", active: false,
+          cardLinked: false, cardLast4: "", cardProvider: "", walletBalance: 0,
+          createdAt: serverTimestamp()
+        };
         await setDoc(userRef, fallback);
         await ensurePendingRequest(user, fallback);
       }
@@ -167,12 +327,26 @@
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
       unsubUser = onSnapshot(userRef, async (docSnap) => {
         if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+        if (unsubNew) { unsubNew(); unsubNew = null; }
         const profile = docSnap.data() || {};
         if (profile.role === "direktor") { location.href = "./index.html"; return; }
         if (profile.role === "operator") { location.href = "./operator.html"; return; }
 
         const displayName = profile.fullName || user.email;
         nurseName.textContent = displayName;
+        kpiWallet.textContent = `${Number(profile.walletBalance || 0).toLocaleString()} UZS`;
+
+        const cardStatusText = document.getElementById("cardStatusText");
+        const cardBadge = document.getElementById("cardBadge");
+        if (profile.cardLinked) {
+          cardStatusText.textContent = `${profile.cardProvider || "Karta"} •••• ${profile.cardLast4 || "****"} ulangan`;
+          cardBadge.textContent = "Ulangan";
+          cardBadge.className = "tag";
+        } else {
+          cardStatusText.textContent = "Buyurtmani qabul qilish uchun kartani ulang";
+          cardBadge.textContent = "Ulanmagan";
+          cardBadge.className = "tag pending";
+        }
 
         if (!(profile.role === "nurse" && profile.active === true && profile.approvalStatus === "approved")) {
           roleTag.textContent = profile.approvalStatus === "rejected" ? "RAD ETILGAN" : "TASDIQ KUTILMOQDA";
@@ -192,7 +366,37 @@
         roleTag.textContent = "HAMSHIRA"; roleTag.className = "tag";
         pendingBanner.classList.add("hidden"); activeContent.classList.remove("hidden");
 
-        unsubOrders = onSnapshot(query(collection(db, "orders"), where("assignedNurseName", "==", displayName)), (qs) => {
+        // 1) Yangi buyurtmalar (barcha tasdiqlangan hamshiralar ko'radi)
+        unsubNew = onSnapshot(query(collection(db, "orders"), where("status", "==", "new")), (qs) => {
+          newOrdersBox.innerHTML = "";
+          if (qs.empty) { newOrdersBox.textContent = "Hozircha yangi buyurtma yo'q."; return; }
+          qs.forEach((d) => {
+            const x = d.data();
+            const amt = Number(x.amount || 0);
+            const clinicShare = Number(x.clinicShare ?? Math.round(amt * 0.3));
+            const nurseShare = Number(x.nurseShare ?? Math.round(amt * 0.7));
+            const div = document.createElement("div"); div.className = "order";
+            div.innerHTML = `
+              <div class="row"><strong>${x.patientName || "-"}</strong><span class="tag pending">YANGI</span></div>
+              <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
+              <div>${x.issue || ""}</div>
+              <div class="row">
+                <span class="muted">Summa: ${amt.toLocaleString()} • 30% kafolat: ${clinicShare.toLocaleString()} • Ulush (70%): ${nurseShare.toLocaleString()}</span>
+                <button class="acceptBtn" type="button">Qabul qilish</button>
+              </div>`;
+            div.querySelector(".acceptBtn").addEventListener("click", async () => {
+              try {
+                await acceptOrderWithHold(d.id, x, user.uid, displayName, profile.telegramChatId || "");
+              } catch (err) {
+                alert(err.message);
+              }
+            });
+            newOrdersBox.appendChild(div);
+          });
+        });
+
+        // 2) O'ziga biriktirilgan buyurtmalar
+        unsubOrders = onSnapshot(query(collection(db, "orders"), where("assignedNurseUid", "==", user.uid)), (qs) => {
           ordersBox.innerHTML = "";
           let doneCount = 0, earned = 0;
           if (qs.empty) ordersBox.textContent = "Sizga biriktirilgan buyurtmalar yo'q.";
@@ -212,11 +416,11 @@
               </div>`;
             const btn = div.querySelector(".doneBtn");
             if (btn) btn.addEventListener("click", async () => {
-              await updateDoc(doc(db, "orders", d.id), { status: "completed", completedAt: serverTimestamp() });
-              sendWebhook({
-                event: "completed", patientChatId: x.patientChatId || "",
-                patientName: x.patientName || "", assignedNurseName: x.assignedNurseName || displayName, amount: amt
-              });
+              try {
+                await completeOrderAndSettle(d.id, user.uid, x, displayName);
+              } catch (err) {
+                alert(err.message);
+              }
             });
             ordersBox.appendChild(div);
           });

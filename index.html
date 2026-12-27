@@ -63,6 +63,13 @@
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
 
+      <div class="grid">
+        <div class="glass"><div class="muted">Ilova balansi (30% tushgan)</div><div class="kpi" id="kpiClinicBal">0 UZS</div></div>
+        <div class="glass"><div class="muted">Yakunlangan buyurtmalar jami</div><div class="kpi" id="kpiTotal">0 UZS</div></div>
+        <div class="glass"><div class="muted">Hamshira ulushi (70%)</div><div class="kpi" id="kpiNurse">0 UZS</div></div>
+        <div class="glass"><div class="muted">Klinika ulushi (30%)</div><div class="kpi" id="kpiClinic">0 UZS</div></div>
+      </div>
+
       <div class="glass">
         <div class="row">
           <div>
@@ -94,14 +101,13 @@
         <div id="requestsBox" class="muted" style="margin-top:8px;">Yuklanmoqda...</div>
       </div>
 
-      <div class="grid">
-        <div class="glass"><div class="muted">Yakunlangan tushum</div><div class="kpi" id="kpiTotal">0 UZS</div></div>
-        <div class="glass"><div class="muted">Hamshira (70%)</div><div class="kpi" id="kpiNurse">0 UZS</div></div>
-        <div class="glass"><div class="muted">Klinika (30%)</div><div class="kpi" id="kpiClinic">0 UZS</div></div>
+      <div class="glass">
+        <h3 style="margin:0 0 6px;">Hamshiralar va balans boshqaruvi</h3>
+        <div id="nursesBox" class="muted" style="margin-top:8px;">Yuklanmoqda...</div>
       </div>
 
       <div class="glass">
-        <h3 style="margin:0 0 6px;">Kelgan buyurtmalar</h3>
+        <h3 style="margin:0 0 6px;">Barcha buyurtmalar</h3>
         <div id="ordersBox">Yuklanmoqda...</div>
       </div>
     </div>
@@ -132,8 +138,9 @@
     const PAYMENT_METHODS = ["Naqd", "Karta (Click/Payme)", "Terminal"];
     let nurses = [];
     let nurseChatMap = {};
+    let nurseUidMap = {};
     let latestOrdersSnap = null;
-    let unsubOrders = null, unsubNurses = null, unsubRequests = null;
+    let unsubOrders = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null;
 
     function sendWebhook(payload) {
       if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
@@ -145,8 +152,8 @@
     }
 
     function cleanup() {
-      [unsubOrders, unsubNurses, unsubRequests].forEach((fn) => fn && fn());
-      unsubOrders = unsubNurses = unsubRequests = null;
+      [unsubOrders, unsubNurses, unsubRequests, unsubClinicBal].forEach((fn) => fn && fn());
+      unsubOrders = unsubNurses = unsubRequests = unsubClinicBal = null;
     }
 
     function renderOrders() {
@@ -161,15 +168,21 @@
         const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
         const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
         const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])].map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`).join("");
+        const holdLabel = x.holdStatus === "settled" ? "30% balansga tushgan" : (x.holdStatus === "held" ? "30% ushlab turilibdi" : "30% kutilmoqda");
         const div = document.createElement("div");
         div.className = "order";
         div.innerHTML = `
           <div class="row">
             <strong>${x.patientName || x.patient || "-"}</strong>
-            <div class="row" style="gap:6px;"><span class="tag">${payMethod}</span><span class="tag">${x.status || "new"}</span></div>
+            <div class="row" style="gap:6px;">
+              <span class="tag">${holdLabel}</span>
+              <span class="tag">${payMethod}</span>
+              <span class="tag">${x.status || "new"}</span>
+            </div>
           </div>
           <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
           <div>${x.issue || x.drug || ""}</div>
+          <div class="muted">Qabul qilgan hamshira: <strong>${x.assignedNurseName || "Hali olinmagan"}</strong></div>
           <div class="row" style="justify-content:flex-start;">
             <select class="nurseSel">${options}</select>
             <select class="paySel">${payOptions}</select>
@@ -183,7 +196,9 @@
           const amount = Number(div.querySelector(".amtInp").value || 0);
           const nurseShare = Math.round(amount * 0.7);
           await updateDoc(doc(db, "orders", d.id), {
-            assignedNurseName: nurseName, paymentMethod, amount,
+            assignedNurseName: nurseName,
+            assignedNurseUid: nurseUidMap[nurseName] || x.assignedNurseUid || "",
+            paymentMethod, amount,
             nurseShare, clinicShare: Math.round(amount * 0.3),
             status: "assigned", assignedAt: serverTimestamp()
           });
@@ -223,15 +238,40 @@
       dirName.textContent = data.fullName || user.email;
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
 
+      unsubClinicBal = onSnapshot(doc(db, "app_finance", "clinic_balance"), (s) => {
+        const bal = s.exists() ? Number(s.data().totalBalance || 0) : 0;
+        kpiClinicBal.textContent = `${bal.toLocaleString()} UZS`;
+      });
+
       unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
-        const list = []; nurseChatMap = {};
+        const list = []; nurseChatMap = {}; nurseUidMap = {};
+        nursesBox.innerHTML = "";
         qs.forEach((d) => {
           const u = d.data();
+          const name = u.fullName || u.email || d.id;
           if (u.active === true && u.approvalStatus === "approved") {
-            const name = u.fullName || u.email || d.id;
             list.push(name);
             nurseChatMap[name] = u.telegramChatId || "";
+            nurseUidMap[name] = d.id;
           }
+          const card = document.createElement("div"); card.className = "req";
+          const bal = Number(u.walletBalance || 0);
+          card.innerHTML = `
+            <div class="row">
+              <strong>${name}</strong>
+              <span class="tag">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
+            </div>
+            <div class="row" style="justify-content:flex-start;">
+              <span class="muted">Balans: <strong>${bal.toLocaleString()} UZS</strong></span>
+              <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
+              <button class="topupBtn" type="button">Balans +</button>
+            </div>`;
+          card.querySelector(".topupBtn").addEventListener("click", async () => {
+            const addAmt = Number(card.querySelector(".balInp").value || 0);
+            if (addAmt <= 0) return;
+            await updateDoc(doc(db, "users", d.id), { walletBalance: bal + addAmt });
+          });
+          nursesBox.appendChild(card);
         });
         nurses = list; renderOrders();
       });
