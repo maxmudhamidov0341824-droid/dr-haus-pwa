@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>DR.HAUS — Hamshira paneli</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(15, 31, 52, 0.85);
+      --border: rgba(110, 231, 183, 0.22);
+      --emerald: #10b981;
+      --text: #e6f1ff;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 15%, #0f3b3a 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    a.navlink {
+      text-decoration: none;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      background: rgba(7, 17, 31, 0.7);
+    }
+    a.navlink:hover { border-color: var(--emerald); color: #6ee7b7; }
+    input, select, textarea, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 13.5px;
+      background: rgba(7, 17, 31, 0.85);
+      color: var(--text);
+    }
+    button { background: var(--emerald); color: #04130e; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+    .kpi { font-size: 22px; font-weight: 800; margin-top: 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(16,185,129,0.16);
+      color: #6ee7b7;
+    }
+    .tag.pending { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .order, .req {
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .banner {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(245,158,11,0.14);
+      border: 1px solid rgba(245,158,11,0.35);
+      color: #fde68a;
+      display: grid;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+      <div class="glass row" style="padding:12px 18px;">
+        <div class="row" style="gap:8px;">
+          <a class="navlink" href="./index.html">Direktor</a>
+          <a class="navlink" href="./hamshira.html">Hamshira</a>
+          <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
+        </div>
+        <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+      </div>
+    <div id="loginCard" class="glass" style="max-width:460px;margin:24px auto;width:100%;">
+      <h2 style="margin:0 0 8px;">Hamshira kirishi / Ro'yxatdan o'tish</h2>
+      <p class="muted" style="margin:0 0 14px;">Kirish yoki yangi hamshira hisobi yaratish — direktor tasdiqlagach kabinet faollashadi.</p>
+      <form id="loginForm" style="display:grid;gap:12px;">
+        <input id="fullName" type="text" placeholder="Ism Familiya (ro'yxatdan o'tish uchun)" />
+        <input id="email" type="email" placeholder="hamshira@drhaus.uz" required />
+        <input id="password" type="password" placeholder="Parol (kamida 6 belgi)" required />
+        <div class="row" style="justify-content:stretch;">
+          <button type="submit" style="flex:1;">Kirish</button>
+          <button id="registerBtn" class="secondary" type="button" style="flex:1;">Ro'yxatdan o'tish</button>
+        </div>
+      </form>
+      <div id="loginErr" class="muted" style="color:#fda4af;margin-top:10px;"></div>
+    </div>
+
+    <div id="panel" class="hidden" style="display:grid;gap:16px;">
+      <div class="glass row">
+        <div>
+          <span class="tag" id="roleTag">HAMSHIRA</span>
+          <h2 id="nurseName" style="margin:6px 0 0;">DR.HAUS</h2>
+        </div>
+        <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
+      </div>
+      <div id="pendingBanner" class="banner hidden">
+        <strong>Direktor tasdiqi kutilmoqda</strong>
+        <span class="muted" style="color:#fef3c7;">Sizga hamshira sifatida tasdiqlash so'rovi yuborildi.</span>
+      </div>
+      <div id="activeContent" style="display:grid;gap:16px;">
+        <div class="grid">
+          <div class="glass"><div class="muted">Bajarilgan buyurtmalar</div><div class="kpi" id="kpiCount">0</div></div>
+          <div class="glass"><div class="muted">Sizning ulushingiz (70%)</div><div class="kpi" id="kpiEarned">0 UZS</div></div>
+        </div>
+        <div class="glass">
+          <h3 style="margin:0 0 6px;">Menga biriktirilgan buyurtmalar</h3>
+          <div id="ordersBox">Yuklanmoqda...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
+      authDomain: "dr-haus-3239c.firebaseapp.com",
+      projectId: "dr-haus-3239c",
+      storageBucket: "dr-haus-3239c.firebasestorage.app",
+      messagingSenderId: "758728742150",
+      appId: "1:758728742150:web:ab1a7964f222d4b6b3ba87",
+      measurementId: "G-HF0PL9P9YC"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let unsubOrders = null, unsubUser = null;
+    function cleanup() {
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+      if (unsubUser) { unsubUser(); unsubUser = null; }
+    }
+    async function sendApprovalRequestIfNeeded(user, profile) {
+      const existing = await getDocs(query(collection(db, "approval_requests"), where("uid", "==", user.uid), where("status", "==", "pending")));
+      if (!existing.empty) return;
+      await addDoc(collection(db, "approval_requests"), {
+        uid: user.uid, email: user.email, fullName: profile.fullName || user.email,
+        requestedRole: "nurse", status: "pending", createdAt: serverTimestamp()
+      });
+    }
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault(); loginErr.textContent = "";
+      try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); } catch (err) { loginErr.textContent = err.message; }
+    });
+    registerBtn.addEventListener("click", async () => {
+      loginErr.textContent = "";
+      const emailVal = email.value.trim(), passVal = password.value, nameVal = fullName.value.trim() || emailVal;
+      if (!emailVal || passVal.length < 6) { loginErr.textContent = "Email va kamida 6 belgili parol kiriting."; return; }
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, emailVal, passVal);
+        const profile = { fullName: nameVal, email: emailVal, role: "nurse", approvalStatus: "pending", active: false, createdAt: serverTimestamp() };
+        await setDoc(doc(db, "users", cred.user.uid), profile);
+        await addDoc(collection(db, "approval_requests"), { uid: cred.user.uid, email: emailVal, fullName: nameVal, requestedRole: "nurse", status: "pending", createdAt: serverTimestamp() });
+      } catch (err) { loginErr.textContent = err.message; }
+    });
+    logoutBtn.addEventListener("click", async () => { cleanup(); await signOut(auth); });
+    onAuthStateChanged(auth, async (user) => {
+      cleanup();
+      if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
+      const userRef = doc(db, "users", user.uid);
+      let snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const fallback = { fullName: user.displayName || user.email, email: user.email, role: "nurse", approvalStatus: "pending", active: false, createdAt: serverTimestamp() };
+        await setDoc(userRef, fallback);
+        await sendApprovalRequestIfNeeded(user, fallback);
+      }
+      loginCard.classList.add("hidden"); panel.classList.remove("hidden");
+      unsubUser = onSnapshot(userRef, async (docSnap) => {
+        if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+        const profile = docSnap.data() || {};
+        const displayName = profile.fullName || user.email;
+        nurseName.textContent = displayName;
+        if (!(profile.role === "nurse" && profile.active === true)) {
+          roleTag.textContent = "TASDIQ KUTILMOQDA"; roleTag.className = "tag pending";
+          pendingBanner.classList.remove("hidden"); activeContent.classList.add("hidden");
+          await sendApprovalRequestIfNeeded(user, profile); return;
+        }
+        roleTag.textContent = "HAMSHIRA"; roleTag.className = "tag";
+        pendingBanner.classList.add("hidden"); activeContent.classList.remove("hidden");
+        unsubOrders = onSnapshot(query(collection(db, "orders"), where("assignedNurseName", "==", displayName)), (qs) => {
+          ordersBox.innerHTML = "";
+          let doneCount = 0, earned = 0;
+          if (qs.empty) ordersBox.textContent = "Hozircha sizga biriktirilgan buyurtmalar yo'q.";
+          qs.forEach((d) => {
+            const x = d.data();
+            const amt = Number(x.amount || 0);
+            const share = Number(x.nurseShare ?? Math.round(amt * 0.7));
+            if (x.status === "completed") { doneCount += 1; earned += share; }
+            const div = document.createElement("div"); div.className = "order";
+            div.innerHTML = `<div class="row"><strong>${x.patientName || x.patient || "-"}</strong><span class="tag">${x.status || "assigned"}</span></div>
+              <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
+              <div>${x.issue || x.drug || ""}</div>
+              <div class="row"><span class="muted">Ulush (70%): ${share.toLocaleString()} UZS</span>
+              ${x.status !== "completed" ? '<button class="doneBtn" type="button">Bajarildi</button>' : '<span class="tag">Yakunlangan</span>'}</div>`;
+            const btn = div.querySelector(".doneBtn");
+            if (btn) btn.addEventListener("click", () => updateDoc(doc(db, "orders", d.id), { status: "completed", completedAt: serverTimestamp() }));
+            ordersBox.appendChild(div);
+          });
+          kpiCount.textContent = String(doneCount);
+          kpiEarned.textContent = `${earned.toLocaleString()} UZS`;
+        });
+      });
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.classList.remove("hidden");
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.classList.add("hidden");
+      });
+    }
+  </script>
+</body>
+</html>

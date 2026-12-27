@@ -1,0 +1,19 @@
+{
+  "name": "DR.HAUS — Uy hamshirasi",
+  "short_name": "DR.HAUS",
+  "description": "Uy sharoitida hamshiralik xizmati: buyurtma, direktor biriktiruvi va hamshira kabineti.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
