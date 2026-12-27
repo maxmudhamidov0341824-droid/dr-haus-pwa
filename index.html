@@ -74,28 +74,19 @@
       display: grid;
       gap: 10px;
     }
-    .banner {
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(245,158,11,0.14);
-      border: 1px solid rgba(245,158,11,0.35);
-      color: #fde68a;
-      display: grid;
-      gap: 8px;
-    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-      <div class="glass row" style="padding:12px 18px;">
-        <div class="row" style="gap:8px;">
-          <a class="navlink" href="./index.html">Direktor</a>
-          <a class="navlink" href="./hamshira.html">Hamshira</a>
-          <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
-        </div>
-        <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+    <div class="glass row" style="padding:12px 18px;">
+      <div class="row" style="gap:8px;">
+        <a class="navlink" href="./index.html">Direktor</a>
+        <a class="navlink" href="./hamshira.html">Hamshira</a>
+        <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
       </div>
+      <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+    </div>
     <div id="loginCard" class="glass" style="max-width:420px;margin:24px auto;width:100%;">
       <h2 style="margin:0 0 8px;">Direktor kirishi</h2>
       <form id="loginForm" style="display:grid;gap:12px;">
@@ -132,7 +123,7 @@
     import { getFirestore, doc, getDoc, collection, query, orderBy, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
-apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
+      apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
       authDomain: "dr-haus-3239c.firebaseapp.com",
       projectId: "dr-haus-3239c",
       storageBucket: "dr-haus-3239c.firebasestorage.app",
@@ -144,6 +135,7 @@ apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const PAYMENT_METHODS = ["Naqd", "Karta (Click/Payme)", "Terminal"];
     let nurses = ["Hamshira 1", "Hamshira 2", "Hamshira 3"];
     let latestOrdersSnap = null;
     let unsubOrders = null, unsubNurses = null, unsubRequests = null;
@@ -153,6 +145,7 @@ apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
       if (unsubNurses) { unsubNurses(); unsubNurses = null; }
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
     }
+
     function renderOrders() {
       if (!latestOrdersSnap) return;
       ordersBox.innerHTML = "";
@@ -161,24 +154,42 @@ apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
         const x = d.data();
         const amt = Number(x.amount || 0);
         if (x.status === "completed") total += amt;
-        const div = document.createElement("div"); div.className = "order";
+        const payMethod = x.paymentMethod || "Naqd";
+        const div = document.createElement("div");
+        div.className = "order";
         const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
         const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
-        div.innerHTML = `<div class="row"><strong>${x.patientName || x.patient || "-"}</strong><span class="tag">${x.status || "new"}</span></div>
+        const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])]
+          .map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`)
+          .join("");
+        div.innerHTML = `
+          <div class="row">
+            <strong>${x.patientName || x.patient || "-"}</strong>
+            <div class="row" style="gap:6px;">
+              <span class="tag">${payMethod}</span>
+              <span class="tag">${x.status || "new"}</span>
+            </div>
+          </div>
           <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
           <div>${x.issue || x.drug || ""}</div>
           <div class="row" style="justify-content:flex-start;">
             <select class="nurseSel">${options}</select>
-            <input class="amtInp" type="number" min="0" value="${amt || 200000}" />
+            <select class="paySel">${payOptions}</select>
+            <input class="amtInp" type="number" min="0" value="${amt}" />
             <button class="assignBtn" type="button">Biriktirish</button>
           </div>`;
         div.querySelector(".assignBtn").addEventListener("click", async () => {
           const nurseName = div.querySelector(".nurseSel").value;
+          const paymentMethod = div.querySelector(".paySel").value;
           const amount = Number(div.querySelector(".amtInp").value || 0);
           await updateDoc(doc(db, "orders", d.id), {
-            assignedNurseName: nurseName, amount,
-            nurseShare: Math.round(amount * 0.7), clinicShare: Math.round(amount * 0.3),
-            status: "assigned", assignedAt: serverTimestamp()
+            assignedNurseName: nurseName,
+            paymentMethod,
+            amount,
+            nurseShare: Math.round(amount * 0.7),
+            clinicShare: Math.round(amount * 0.3),
+            status: "assigned",
+            assignedAt: serverTimestamp()
           });
         });
         ordersBox.appendChild(div);
@@ -187,6 +198,7 @@ apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
       kpiNurse.textContent = `${Math.round(total * 0.7).toLocaleString()} UZS`;
       kpiClinic.textContent = `${Math.round(total * 0.3).toLocaleString()} UZS`;
     }
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault(); loginErr.textContent = "";
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); } catch (err) { loginErr.textContent = err.message; }
@@ -231,6 +243,7 @@ apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
         latestOrdersSnap = qs; renderOrders();
       });
     });
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
