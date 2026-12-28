@@ -44,7 +44,7 @@
     }
 
     .wrap {
-      max-width: 1160px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
       gap: 20px;
@@ -61,7 +61,6 @@
       transition: all 0.25s ease;
     }
 
-    /* Navbar */
     .navbar {
       padding: 12px 18px;
       display: flex;
@@ -114,14 +113,6 @@
     a.navlink:hover {
       color: #fff;
       border-color: rgba(0, 210, 255, 0.5);
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
-    }
-
-    a.navlink.active {
-      color: #05020e;
-      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
-      border-color: transparent;
-      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
     }
 
     .row {
@@ -134,31 +125,51 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
     }
 
-    /* Colored KPI Cards */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(17, 13, 38, 0.85);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      color: #05020e;
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
+    }
+
     .kpi-mint {
       background: linear-gradient(145deg, rgba(0, 245, 212, 0.14), rgba(17, 13, 38, 0.9));
       border-color: rgba(0, 245, 212, 0.45);
-      box-shadow: 0 0 24px rgba(0, 245, 212, 0.12);
     }
-    .kpi-mint .kpi { color: var(--neon-mint); text-shadow: 0 0 16px rgba(0, 245, 212, 0.4); }
+    .kpi-mint .kpi { color: var(--neon-mint); }
 
     .kpi-blue {
       background: linear-gradient(145deg, rgba(0, 210, 255, 0.15), rgba(17, 13, 38, 0.9));
       border-color: rgba(0, 210, 255, 0.45);
-      box-shadow: 0 0 24px rgba(0, 210, 255, 0.12);
     }
-    .kpi-blue .kpi { color: #7ce8ff; text-shadow: 0 0 16px rgba(0, 210, 255, 0.4); }
+    .kpi-blue .kpi { color: #7ce8ff; }
 
     .kpi-violet {
       background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(17, 13, 38, 0.9));
       border-color: rgba(168, 85, 247, 0.5);
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.14);
     }
-    .kpi-violet .kpi { color: #d8b4fe; text-shadow: 0 0 16px rgba(168, 85, 247, 0.45); }
+    .kpi-violet .kpi { color: #d8b4fe; }
 
     .kpi-label {
       font-size: 12px;
@@ -170,12 +181,12 @@
 
     .kpi { font-size: 24px; font-weight: 800; margin-top: 8px; }
 
-    .sec-blue { border-color: rgba(0, 210, 255, 0.35); box-shadow: 0 0 25px rgba(0, 210, 255, 0.08); }
-    .sec-amber { border-color: rgba(255, 190, 11, 0.35); box-shadow: 0 0 25px rgba(255, 190, 11, 0.08); }
-    .sec-violet { border-color: rgba(168, 85, 247, 0.35); box-shadow: 0 0 25px rgba(168, 85, 247, 0.08); }
-    .sec-mint { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 25px rgba(0, 245, 212, 0.08); }
+    .sec-blue { border-color: rgba(0, 210, 255, 0.35); }
+    .sec-amber { border-color: rgba(255, 190, 11, 0.35); }
+    .sec-violet { border-color: rgba(168, 85, 247, 0.35); }
+    .sec-mint { border-color: rgba(0, 245, 212, 0.35); }
 
-    h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    h2 { margin: 0; font-size: 22px; font-weight: 800; }
     h3 { margin: 0; font-size: 17px; font-weight: 700; }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
@@ -187,12 +198,6 @@
       background: rgba(7, 5, 20, 0.85);
       color: var(--text);
       outline: none;
-      transition: all 0.2s ease;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--neon-blue);
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.28);
     }
 
     button {
@@ -201,24 +206,12 @@
       font-weight: 800;
       border: none;
       cursor: pointer;
-      box-shadow: 0 0 16px rgba(0, 245, 212, 0.3);
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 22px rgba(0, 245, 212, 0.5);
     }
 
     button.secondary {
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: none;
-    }
-
-    button.secondary:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: var(--neon-blue);
     }
 
     .tag {
@@ -244,7 +237,6 @@
       background: rgba(255, 0, 127, 0.2);
       color: #ff85c0;
       border-color: rgba(255, 0, 127, 0.55);
-      box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
     }
 
     .order {
@@ -255,12 +247,6 @@
       margin-top: 12px;
       display: grid;
       gap: 12px;
-      transition: all 0.2s ease;
-    }
-
-    .order:hover {
-      border-color: rgba(0, 210, 255, 0.45);
-      box-shadow: 0 0 18px rgba(0, 210, 255, 0.1);
     }
 
     .banner {
@@ -268,42 +254,26 @@
       border-radius: 16px;
       background: rgba(255, 190, 11, 0.14);
       border: 1px solid rgba(255, 190, 11, 0.45);
-      box-shadow: 0 0 20px rgba(255, 190, 11, 0.12);
       color: #fde68a;
       display: grid;
       gap: 6px;
     }
 
-    .login-card {
-      max-width: 460px;
-      margin: 44px auto;
-      width: 100%;
-      text-align: center;
-      border-color: rgba(168, 85, 247, 0.45);
-      box-shadow: 0 0 36px rgba(168, 85, 247, 0.2);
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    .login-icon {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(0, 245, 212, 0.25));
-      border: 1px solid var(--neon-violet);
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
+    .info-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(7, 5, 20, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .hidden { display: none !important; }
-
-    @media (max-width: 640px) {
-      body { padding: 12px 10px 30px; }
-      .glass { padding: 16px; border-radius: 16px; }
-      .kpi { font-size: 20px; }
-    }
   </style>
 </head>
 <body>
@@ -311,38 +281,18 @@
     <div class="glass navbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        DR.HAUS
+        DR.HAUS — HAMSHIRA
       </div>
       <div class="nav-links">
-        <a class="navlink" href="./index.html">Direktor</a>
-        <a class="navlink" href="./operator.html">Operator</a>
-        <a class="navlink active" href="./hamshira.html">Hamshira</a>
-        <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
-        <a class="navlink" href="./bemor.html">Profilim</a>
+        <a class="navlink" href="./login.html">Kirish oynasi</a>
       </div>
       <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
-    </div>
-
-    <div id="loginCard" class="glass login-card">
-      <div class="login-icon">👩‍⚕️</div>
-      <h2 style="margin-bottom:6px;">Hamshira kirishi / Ro'yxatdan o'tish</h2>
-      <p class="muted" style="margin:0 0 20px;">DR.HAUS hamshira kabineti</p>
-      <form id="loginForm" style="display:grid;gap:12px;text-align:left;">
-        <input id="fullName" type="text" placeholder="Ism Familiya" />
-        <input id="email" type="email" placeholder="hamshira@drhaus.uz" required />
-        <input id="password" type="password" placeholder="Parol (6+)" required />
-        <div class="row" style="justify-content:stretch;">
-          <button type="submit" style="flex:1;">Kirish</button>
-          <button id="registerBtn" class="secondary" type="button" style="flex:1;">Ro'yxatdan o'tish</button>
-        </div>
-      </form>
-      <div id="loginErr" class="muted" style="color:#ff85c0;margin-top:12px;font-weight:600;"></div>
     </div>
 
     <div id="panel" class="hidden" style="display:grid;gap:20px;">
       <div class="glass row sec-violet">
         <div style="display:flex;align-items:center;gap:14px;">
-          <div style="width:48px;height:48px;border-radius:14px;background:rgba(168,85,247,0.18);border:1px solid var(--neon-violet);box-shadow:0 0 16px rgba(168,85,247,0.3);display:flex;align-items:center;justify-content:center;font-size:22px;">👩‍⚕️</div>
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(168,85,247,0.18);border:1px solid var(--neon-violet);display:flex;align-items:center;justify-content:center;font-size:22px;">👩‍⚕️</div>
           <div>
             <span class="tag" id="roleTag">HAMSHIRA</span>
             <h2 id="nurseName" style="margin-top:6px;">DR.HAUS</h2>
@@ -357,48 +307,87 @@
       </div>
 
       <div id="activeContent" style="display:grid;gap:20px;">
-        <div class="grid">
-          <div class="glass kpi-mint">
-            <div class="kpi-label">💰 Hamyon balansi (30% kafolat)</div>
-            <div class="kpi" id="kpiWallet">0 UZS</div>
+        <!-- Faqat 2 ta bo'lim: Buyurtmalar va Profilim -->
+        <div class="tabs">
+          <button type="button" id="tabOrdersBtn" class="tab-btn active">📋 Buyurtmalar</button>
+          <button type="button" id="tabProfileBtn" class="tab-btn">👤 Profilim</button>
+        </div>
+
+        <!-- 1) Buyurtmalar bo'limi -->
+        <div id="ordersSection" style="display:grid;gap:20px;">
+          <div class="glass sec-amber">
+            <h3 style="margin-bottom:6px;">⚡ Mavjud yangi buyurtmalar (Qabul qilish)</h3>
+            <div id="newOrdersBox" class="muted">Yuklanmoqda...</div>
           </div>
-          <div class="glass kpi-blue">
-            <div class="kpi-label">✅ Bajarilgan buyurtmalar</div>
-            <div class="kpi" id="kpiCount">0</div>
-          </div>
-          <div class="glass kpi-violet">
-            <div class="kpi-label">📊 Ulushingiz (70%)</div>
-            <div class="kpi" id="kpiEarned">0 UZS</div>
+
+          <div class="glass sec-mint">
+            <h3 style="margin-bottom:6px;">🩺 Qabul qilingan / faol buyurtmalarim (Yakunlash)</h3>
+            <div id="activeOrdersBox" class="muted">Yuklanmoqda...</div>
           </div>
         </div>
 
-        <div class="glass sec-blue">
-          <div class="row">
-            <div>
-              <h3>💳 Bank kartasi (30% ulush uchun)</h3>
-              <div id="cardStatusText" class="muted" style="margin-top:2px;">Karta ulanmagan</div>
+        <!-- 2) Profilim bo'limi -->
+        <div id="profileSection" class="hidden" style="display:grid;gap:20px;">
+          <div class="grid">
+            <div class="glass kpi-mint">
+              <div class="kpi-label">💰 Hamyon balansi</div>
+              <div class="kpi" id="kpiWallet">0 UZS</div>
             </div>
-            <span class="tag pending" id="cardBadge">Ulanmagan</span>
+            <div class="glass kpi-blue">
+              <div class="kpi-label">✅ Bajargan buyurtmalar</div>
+              <div class="kpi" id="kpiCount">0</div>
+            </div>
+            <div class="glass kpi-violet">
+              <div class="kpi-label">📊 Ulushingiz (70%)</div>
+              <div class="kpi" id="kpiEarned">0 UZS</div>
+            </div>
           </div>
-          <div class="row" style="justify-content:flex-start;margin-top:14px;">
-            <select id="cardProvider">
-              <option value="Uzcard">Uzcard</option>
-              <option value="Humo">Humo</option>
-            </select>
-            <input id="cardLast4" type="text" maxlength="4" placeholder="Oxirgi 4 raqam (masalan: 8600)" style="width:240px;" />
-            <button id="linkCardBtn" type="button">Kartani ulash</button>
+
+          <div class="glass sec-blue">
+            <h3>🪪 Shaxsiy ma'lumotlarim</h3>
+            <div class="profile-grid">
+              <div class="info-box">
+                <div class="kpi-label">F.I.Sh</div>
+                <div id="profFullName" style="margin-top:6px;font-weight:700;">-</div>
+              </div>
+              <div class="info-box">
+                <div class="kpi-label">Nickname (Login)</div>
+                <div id="profNick" style="margin-top:6px;font-weight:700;color:var(--neon-mint);">-</div>
+              </div>
+              <div class="info-box">
+                <div class="kpi-label">Telefon</div>
+                <div id="profPhone" style="margin-top:6px;font-weight:700;">-</div>
+              </div>
+              <div class="info-box">
+                <div class="kpi-label">Email / Akkaunt</div>
+                <div id="profEmail" style="margin-top:6px;font-weight:700;">-</div>
+              </div>
+            </div>
           </div>
-          <div id="cardMsg" class="muted" style="margin-top:10px;font-weight:600;"></div>
-        </div>
 
-        <div class="glass sec-amber">
-          <h3 style="margin-bottom:6px;">⚡ Yangi buyurtmalar (birinchi qabul qilgan oladi)</h3>
-          <div id="newOrdersBox" class="muted">Yuklanmoqda...</div>
-        </div>
+          <div class="glass sec-blue">
+            <div class="row">
+              <div>
+                <h3>💳 Bank kartasi (30% ulush uchun)</h3>
+                <div id="cardStatusText" class="muted" style="margin-top:2px;">Karta ulanmagan</div>
+              </div>
+              <span class="tag pending" id="cardBadge">Ulanmagan</span>
+            </div>
+            <div class="row" style="justify-content:flex-start;margin-top:14px;">
+              <select id="cardProvider">
+                <option value="Uzcard">Uzcard</option>
+                <option value="Humo">Humo</option>
+              </select>
+              <input id="cardLast4" type="text" maxlength="4" placeholder="Oxirgi 4 raqam (masalan: 8600)" style="width:240px;" />
+              <button id="linkCardBtn" type="button">Kartani ulash</button>
+            </div>
+            <div id="cardMsg" class="muted" style="margin-top:10px;font-weight:600;"></div>
+          </div>
 
-        <div class="glass sec-mint">
-          <h3 style="margin-bottom:6px;">📋 Mening buyurtmalarim</h3>
-          <div id="ordersBox" class="muted">Yuklanmoqda...</div>
+          <div class="glass sec-mint">
+            <h3 style="margin-bottom:6px;">🏁 Bajargan buyurtmalarim tarixi</h3>
+            <div id="completedOrdersBox" class="muted">Yuklanmoqda...</div>
+          </div>
         </div>
       </div>
     </div>
@@ -406,8 +395,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -429,6 +418,25 @@
     let unsubOrders = null, unsubNew = null, unsubUser = null;
     let currentUser = null;
 
+    const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+    const tabProfileBtn = document.getElementById("tabProfileBtn");
+    const ordersSection = document.getElementById("ordersSection");
+    const profileSection = document.getElementById("profileSection");
+
+    tabOrdersBtn.addEventListener("click", () => {
+      tabOrdersBtn.classList.add("active");
+      tabProfileBtn.classList.remove("active");
+      ordersSection.classList.remove("hidden");
+      profileSection.classList.add("hidden");
+    });
+
+    tabProfileBtn.addEventListener("click", () => {
+      tabProfileBtn.classList.add("active");
+      tabOrdersBtn.classList.remove("active");
+      profileSection.classList.remove("hidden");
+      ordersSection.classList.add("hidden");
+    });
+
     function cleanup() {
       [unsubOrders, unsubNew, unsubUser].forEach((fn) => fn && fn());
       unsubOrders = unsubNew = unsubUser = null;
@@ -447,7 +455,8 @@
       const existing = await getDocs(query(collection(db, "approval_requests"), where("uid", "==", user.uid), where("status", "==", "pending")));
       if (!existing.empty) return;
       await addDoc(collection(db, "approval_requests"), {
-        uid: user.uid, email: user.email, fullName: profile.fullName || user.email,
+        uid: user.uid, email: user.email, nickname: profile.nickname || "",
+        fullName: profile.fullName || user.email, phone: profile.phone || "",
         requestedRole: "nurse", status: "pending", createdAt: serverTimestamp()
       });
     }
@@ -468,28 +477,18 @@
         const nurseShare = Number(ord.nurseShare ?? Math.round(amount * 0.7));
         const walletBalance = Number(u.walletBalance || 0);
 
-        if (!u.cardLinked) {
-          throw new Error("Buyurtmani qabul qilish uchun avval bank kartani ulang.");
-        }
-        if (walletBalance < clinicShare) {
-          throw new Error(`Balans yetarli emas. 30% ulush uchun ${clinicShare.toLocaleString()} so'm kerak.`);
-        }
+        if (!u.cardLinked) throw new Error("Buyurtmani qabul qilish uchun avval bank kartani ulang.");
+        if (walletBalance < clinicShare) throw new Error(`Balans yetarli emas. 30% ulush uchun ${clinicShare.toLocaleString()} so'm kerak.`);
 
-        tx.update(userRef, {
-          walletBalance: walletBalance - clinicShare
-        });
-
+        tx.update(userRef, { walletBalance: walletBalance - clinicShare });
         tx.update(orderRef, {
           status: "assigned",
           assignedNurseUid: nurseUid,
           assignedNurseName: nurseName,
-          clinicShare,
-          nurseShare,
-          holdAmount: clinicShare,
-          holdStatus: "held",
+          clinicShare, nurseShare,
+          holdAmount: clinicShare, holdStatus: "held",
           assignedAt: serverTimestamp()
         });
-
         tx.set(doc(collection(db, "wallet_transactions")), {
           nurseUid, orderId, type: "hold_30", amount: clinicShare, createdAt: serverTimestamp()
         });
@@ -498,17 +497,10 @@
       const amount = Number(orderData.amount || 0);
       const nurseShare = Number(orderData.nurseShare ?? Math.round(amount * 0.7));
       sendWebhook({
-        event: "assigned",
-        nurseChatId: nurseChatId || "",
-        patientChatId: orderData.patientChatId || "",
-        patientName: orderData.patientName || "",
-        phone: orderData.phone || "",
-        address: orderData.address || "",
-        allergy: orderData.allergy || "yo'q",
-        issue: orderData.issue || "",
-        assignedNurseName: nurseName,
-        paymentMethod: orderData.paymentMethod || "Naqd",
-        amount, nurseShare
+        event: "assigned", nurseChatId: nurseChatId || "", patientChatId: orderData.patientChatId || "",
+        patientName: orderData.patientName || "", phone: orderData.phone || "", address: orderData.address || "",
+        allergy: orderData.allergy || "yo'q", issue: orderData.issue || "", assignedNurseName: nurseName,
+        paymentMethod: orderData.paymentMethod || "Naqd", amount, nurseShare
       });
     }
 
@@ -520,7 +512,6 @@
         const [orderSnap, clinicSnap] = await Promise.all([tx.get(orderRef), tx.get(clinicRef)]);
         if (!orderSnap.exists()) throw new Error("Buyurtma topilmadi.");
         const ord = orderSnap.data();
-
         if (ord.assignedNurseUid !== nurseUid) throw new Error("Bu buyurtma sizga biriktirilmagan.");
         if (ord.status !== "assigned") throw new Error("Buyurtma allaqachon yakunlangan.");
 
@@ -529,27 +520,18 @@
         const currentClinicBalance = Number(clinicSnap.exists() ? (clinicSnap.data().totalBalance || 0) : 0);
 
         tx.update(orderRef, {
-          status: "completed",
-          holdStatus: "settled",
-          settledAmount: settleAmount,
-          completedAt: serverTimestamp()
+          status: "completed", holdStatus: "settled",
+          settledAmount: settleAmount, completedAt: serverTimestamp()
         });
-
-        tx.set(clinicRef, {
-          totalBalance: currentClinicBalance + settleAmount,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-
+        tx.set(clinicRef, { totalBalance: currentClinicBalance + settleAmount, updatedAt: serverTimestamp() }, { merge: true });
         tx.set(doc(collection(db, "wallet_transactions")), {
           nurseUid, orderId, type: "settle_30", amount: settleAmount, createdAt: serverTimestamp()
         });
       });
 
       sendWebhook({
-        event: "completed",
-        patientChatId: orderData.patientChatId || "",
-        patientName: orderData.patientName || "",
-        assignedNurseName: nurseName,
+        event: "completed", patientChatId: orderData.patientChatId || "",
+        patientName: orderData.patientName || "", assignedNurseName: nurseName,
         amount: Number(orderData.amount || 0)
       });
     }
@@ -564,60 +546,32 @@
         cardMsg.textContent = "Iltimos, kartaning oxirgi 4 raqamini kiriting.";
         return;
       }
-      await updateDoc(doc(db, "users", currentUser.uid), {
-        cardLinked: true,
-        cardProvider: provider,
-        cardLast4: last4
-      });
+      await updateDoc(doc(db, "users", currentUser.uid), { cardLinked: true, cardProvider: provider, cardLast4: last4 });
       cardMsg.style.color = "#00f5d4";
       cardMsg.textContent = `${provider} •••• ${last4} ulandi.`;
     });
 
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault(); loginErr.textContent = "";
-      try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
-      catch (err) { loginErr.textContent = err.message; }
+    logoutBtn.addEventListener("click", async () => {
+      cleanup();
+      await signOut(auth);
+      window.location.replace("./login.html");
     });
-
-    registerBtn.addEventListener("click", async () => {
-      loginErr.textContent = "";
-      const emailVal = email.value.trim(), passVal = password.value, nameVal = fullName.value.trim() || emailVal;
-      if (!emailVal || passVal.length < 6) { loginErr.textContent = "Email va kamida 6 belgili parol kiriting."; return; }
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, emailVal, passVal);
-        const profile = {
-          fullName: nameVal, email: emailVal, role: "nurse",
-          approvalStatus: "pending", active: false,
-          cardLinked: false, cardLast4: "", cardProvider: "", walletBalance: 0,
-          createdAt: serverTimestamp()
-        };
-        await setDoc(doc(db, "users", cred.user.uid), profile);
-        await ensurePendingRequest(cred.user, profile);
-      } catch (err) { loginErr.textContent = err.message; }
-    });
-
-    logoutBtn.addEventListener("click", async () => { cleanup(); await signOut(auth); });
 
     onAuthStateChanged(auth, async (user) => {
       cleanup();
       currentUser = user;
-      if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
       const userRef = doc(db, "users", user.uid);
       const snap = await getDoc(userRef);
 
       if (snap.exists()) {
         const r = snap.data().role;
-        if (r === "direktor") { location.href = "./index.html"; return; }
-        if (r === "operator") { location.href = "./operator.html"; return; }
-      } else {
-        const fallback = {
-          fullName: user.displayName || user.email, email: user.email, role: "nurse",
-          approvalStatus: "pending", active: false,
-          cardLinked: false, cardLast4: "", cardProvider: "", walletBalance: 0,
-          createdAt: serverTimestamp()
-        };
-        await setDoc(userRef, fallback);
-        await ensurePendingRequest(user, fallback);
+        if (r === "direktor") { window.location.replace("./index.html"); return; }
+        if (r === "operator") { window.location.replace("./operator.html"); return; }
+        if (r === "patient") { window.location.replace("./bemor.html"); return; }
       }
 
       const tgId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
@@ -625,17 +579,22 @@
         await updateDoc(userRef, { telegramChatId: tgId }).catch(() => {});
       }
 
-      loginCard.classList.add("hidden"); panel.classList.remove("hidden");
+      panel.classList.remove("hidden");
       unsubUser = onSnapshot(userRef, async (docSnap) => {
         if (unsubOrders) { unsubOrders(); unsubOrders = null; }
         if (unsubNew) { unsubNew(); unsubNew = null; }
         const profile = docSnap.data() || {};
-        if (profile.role === "direktor") { location.href = "./index.html"; return; }
-        if (profile.role === "operator") { location.href = "./operator.html"; return; }
+        if (profile.role === "direktor") { window.location.replace("./index.html"); return; }
+        if (profile.role === "operator") { window.location.replace("./operator.html"); return; }
+        if (profile.role === "patient") { window.location.replace("./bemor.html"); return; }
 
-        const displayName = profile.fullName || user.email;
+        const displayName = profile.fullName || profile.nickname || user.email;
         nurseName.textContent = displayName;
         kpiWallet.textContent = `${Number(profile.walletBalance || 0).toLocaleString()} UZS`;
+        profFullName.textContent = profile.fullName || "-";
+        profNick.textContent = profile.nickname ? `@${profile.nickname}` : "-";
+        profPhone.textContent = profile.phone || "-";
+        profEmail.textContent = profile.email || user.email || "-";
 
         const cardStatusText = document.getElementById("cardStatusText");
         const cardBadge = document.getElementById("cardBadge");
@@ -667,7 +626,6 @@
         roleTag.textContent = "HAMSHIRA"; roleTag.className = "tag";
         pendingBanner.classList.add("hidden"); activeContent.classList.remove("hidden");
 
-        // 1) Yangi buyurtmalar (barcha tasdiqlangan hamshiralar ko'radi)
         unsubNew = onSnapshot(query(collection(db, "orders"), where("status", "==", "new")), (qs) => {
           newOrdersBox.innerHTML = "";
           if (qs.empty) { newOrdersBox.textContent = "Hozircha yangi buyurtma yo'q."; return; }
@@ -694,28 +652,25 @@
                 <button class="acceptBtn" type="button">Qabul qilish</button>
               </div>`;
             div.querySelector(".acceptBtn").addEventListener("click", async () => {
-              try {
-                await acceptOrderWithHold(d.id, x, user.uid, displayName, profile.telegramChatId || "");
-              } catch (err) {
-                alert(err.message);
-              }
+              try { await acceptOrderWithHold(d.id, x, user.uid, displayName, profile.telegramChatId || ""); }
+              catch (err) { alert(err.message); }
             });
             newOrdersBox.appendChild(div);
           });
         });
 
-        // 2) O'ziga biriktirilgan buyurtmalar
         unsubOrders = onSnapshot(query(collection(db, "orders"), where("assignedNurseUid", "==", user.uid)), (qs) => {
-          ordersBox.innerHTML = "";
-          let doneCount = 0, earned = 0;
-          if (qs.empty) ordersBox.textContent = "Sizga biriktirilgan buyurtmalar yo'q.";
+          activeOrdersBox.innerHTML = "";
+          completedOrdersBox.innerHTML = "";
+          let activeCount = 0, doneCount = 0, earned = 0;
+
           qs.forEach((d) => {
             const x = d.data();
             const amt = Number(x.amount || 0);
             const share = Number(x.nurseShare ?? Math.round(amt * 0.7));
-            if (x.status === "completed") { doneCount += 1; earned += share; }
             const allergyRaw = (x.allergy || "").trim();
             const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+
             const div = document.createElement("div"); div.className = "order";
             div.innerHTML = `
               <div class="row">
@@ -731,16 +686,24 @@
                 <span class="muted">Summa: ${amt.toLocaleString()} UZS • Ulush: <strong style="color:var(--neon-mint);">${share.toLocaleString()} UZS</strong></span>
                 ${x.status !== "completed" ? '<button class="doneBtn" type="button">Bajarildi</button>' : '<span class="tag">Yakunlangan</span>'}
               </div>`;
-            const btn = div.querySelector(".doneBtn");
-            if (btn) btn.addEventListener("click", async () => {
-              try {
-                await completeOrderAndSettle(d.id, user.uid, x, displayName);
-              } catch (err) {
-                alert(err.message);
-              }
-            });
-            ordersBox.appendChild(div);
+
+            if (x.status === "completed") {
+              doneCount += 1;
+              earned += share;
+              completedOrdersBox.appendChild(div);
+            } else {
+              activeCount += 1;
+              const btn = div.querySelector(".doneBtn");
+              if (btn) btn.addEventListener("click", async () => {
+                try { await completeOrderAndSettle(d.id, user.uid, x, displayName); }
+                catch (err) { alert(err.message); }
+              });
+              activeOrdersBox.appendChild(div);
+            }
           });
+
+          if (activeCount === 0) activeOrdersBox.textContent = "Faol buyurtmalar yo'q.";
+          if (doneCount === 0) completedOrdersBox.textContent = "Hali bajargan buyurtmalar yo'q.";
           kpiCount.textContent = String(doneCount);
           kpiEarned.textContent = `${earned.toLocaleString()} UZS`;
         });
