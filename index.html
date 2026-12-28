@@ -615,6 +615,8 @@
             <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
             <option value="Terminal">Terminal</option>
           </select>
+          <input id="dateFilter" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" title="Sana bo'yicha qidirish (dd-mm-yyyy)" style="width:132px;" />
+          <button id="clearDateBtn" class="secondary" type="button" title="Sanani tozalash">✕ Sana</button>
         </div>
 
         <div id="ordersBox" class="muted">Yuklanmoqda...</div>
@@ -688,6 +690,8 @@
     let activeStatusFilter = "all";
     const searchInp = document.getElementById("searchInp");
     const payFilter = document.getElementById("payFilter");
+    const dateFilter = document.getElementById("dateFilter");
+    const clearDateBtn = document.getElementById("clearDateBtn");
     const orderCountBadge = document.getElementById("orderCountBadge");
     const ordersTotalBadge = document.getElementById("ordersTotalBadge");
 
@@ -702,6 +706,22 @@
     const nursesTotalBadge = document.getElementById("nursesTotalBadge");
     const patientsTotalBadge = document.getElementById("patientsTotalBadge");
     const patientsBox = document.getElementById("patientsBox");
+
+    function toLocalDdMmYyyy(createdAt) {
+      if (!createdAt) return "";
+      const date = typeof createdAt?.toDate === "function"
+        ? createdAt.toDate()
+        : (createdAt instanceof Date ? createdAt : new Date(createdAt));
+      if (Number.isNaN(date.getTime())) return "";
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${d}-${m}-${y}`;
+    }
+
+    function normalizeDateQuery(raw) {
+      return raw.trim().replace(/[./]/g, "-");
+    }
 
     function setActiveDirectory(sectionName) {
       const map = {
@@ -734,6 +754,21 @@
     });
     searchInp.addEventListener("input", renderOrders);
     payFilter.addEventListener("change", renderOrders);
+    dateFilter.addEventListener("input", () => {
+      const digits = dateFilter.value.replace(/\D/g, "").slice(0, 8);
+      let formatted = digits;
+      if (digits.length > 4) {
+        formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+      }
+      dateFilter.value = formatted;
+      renderOrders();
+    });
+    clearDateBtn.addEventListener("click", () => {
+      dateFilter.value = "";
+      renderOrders();
+    });
     nurseSearchInp.addEventListener("input", renderNursesList);
     patientSearchInp.addEventListener("input", renderPatientsList);
 
@@ -832,6 +867,7 @@
       let shownCount = 0;
       const qText = searchInp.value.trim().toLowerCase();
       const payVal = payFilter.value;
+      const dateQuery = normalizeDateQuery(dateFilter.value);
 
       latestOrdersSnap.forEach((d) => {
         const x = d.data();
@@ -840,9 +876,11 @@
 
         const status = x.status || "new";
         const payMethod = x.paymentMethod || "Naqd";
+        const orderDate = toLocalDdMmYyyy(x.createdAt);
 
         if (activeStatusFilter !== "all" && status !== activeStatusFilter) return;
         if (payVal !== "all" && payMethod !== payVal) return;
+        if (dateQuery && !orderDate.startsWith(dateQuery)) return;
         if (qText) {
           const hay = `${x.patientName || x.patient || ""} ${x.phone || ""} ${x.address || ""} ${x.issue || ""}`.toLowerCase();
           if (!hay.includes(qText)) return;
@@ -869,7 +907,7 @@
               <span class="tag">${status}</span>
             </div>
           </div>
-          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} ${!hasAllergy ? "• Allergiya: yo'q" : ""}</div>
+          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} ${orderDate ? `• 📅 ${orderDate}` : ""} ${!hasAllergy ? "• Allergiya: yo'q" : ""}</div>
           <div style="font-size:14px; color:#e2e8f0; background:rgba(255,255,255,0.04); padding:10px 12px; border-radius:10px; border-left:3px solid var(--neon-blue);">${x.issue || x.drug || "Izoh yo'q"}</div>
           <div class="muted">Qabul qilgan hamshira: <strong style="color:var(--neon-mint);">${x.assignedNurseName || "Hali olinmagan"}</strong></div>
           <div class="controls-bar">
