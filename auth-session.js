@@ -1,10 +1,12 @@
 const SESSION_KEY = "drhaus_role_session_v1";
 
-/**
- * Foydalanuvchining roli va sahifasini localStorage'da saqlaydi.
- * @param {"direktor"|"operator"|"nurse"|"patient"} role
- * @param {string} page - Masalan: "./hamshira.html"
- */
+export const ROLE_PAGES = {
+  direktor: "./index.html",
+  operator: "./operator.html",
+  nurse: "./hamshira.html",
+  patient: "./bemor.html"
+};
+
 export function saveRoleSession(role, page = "") {
   try {
     if (!role) return;
@@ -12,17 +14,13 @@ export function saveRoleSession(role, page = "") {
       SESSION_KEY,
       JSON.stringify({
         role: String(role),
-        page: String(page || ""),
+        page: String(page || ROLE_PAGES[role] || ""),
         updatedAt: Date.now()
       })
     );
   } catch (_) {}
 }
 
-/**
- * Saqlangan rol sessiyasini qaytaradi.
- * Agar topilmasa yoki xato bo'lsa, bo'sh obyekt qaytaradi.
- */
 export function getSavedRoleSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
@@ -41,11 +39,16 @@ export function getSavedRoleSession() {
   }
 }
 
-/**
- * Chiqish (logout) paytida saqlangan rol sessiyasini tozalaydi.
- */
 export function clearRoleSession() {
   try {
     localStorage.removeItem(SESSION_KEY);
   } catch (_) {}
+}
+
+export function redirectByRole(role, currentFile = "") {
+  const target = ROLE_PAGES[role];
+  if (!target) return;
+  const targetFile = target.replace("./", "");
+  if (currentFile && currentFile.replace("./", "") === targetFile) return;
+  window.location.replace(target);
 }
