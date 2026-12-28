@@ -44,7 +44,7 @@
     }
 
     .wrap {
-      max-width: 1160px;
+      max-width: 1240px;
       margin: 0 auto;
       display: grid;
       gap: 20px;
@@ -127,152 +127,199 @@
     /* Section Glows */
     .sec-violet { border-color: rgba(168, 85, 247, 0.35); box-shadow: 0 0 26px rgba(168, 85, 247, 0.1); }
     .sec-mint { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 26px rgba(0, 245, 212, 0.1); }
+    .sec-blue { border-color: rgba(0, 210, 255, 0.35); box-shadow: 0 0 26px rgba(0, 210, 255, 0.1); }
 
     /* Layout */
     .layout {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.35fr 0.85fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; }
     }
 
-    /* Services List */
-    .service-list {
+    /* Vending Controls */
+    .deck-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      color: #05020e;
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      border-color: transparent;
+    }
+
+    /* Capsule Vending Grid */
+    .capsule-grid {
       display: grid;
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
       margin-top: 16px;
     }
 
-    .service-item {
+    .capsule-card {
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
       gap: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(7, 5, 20, 0.65);
-      cursor: pointer;
+      padding: 15px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(7, 5, 20, 0.72);
       transition: all 0.22s ease;
-      position: relative;
-      overflow: hidden;
     }
 
-    .service-item:hover {
-      border-color: rgba(0, 210, 255, 0.45);
-      background: rgba(15, 11, 38, 0.85);
-      transform: translateY(-1px);
-      box-shadow: 0 0 18px rgba(0, 210, 255, 0.14);
+    .capsule-card:hover {
+      border-color: rgba(0, 210, 255, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.15);
     }
 
-    .service-item.selected {
+    .capsule-card.selected {
       border-color: var(--neon-mint);
-      background: linear-gradient(135deg, rgba(0, 245, 212, 0.15), rgba(17, 13, 38, 0.92));
-      box-shadow: 0 0 20px rgba(0, 245, 212, 0.22);
+      background: linear-gradient(155deg, rgba(0, 245, 212, 0.14), rgba(17, 13, 38, 0.94));
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.22);
     }
 
-    .service-left {
+    .capsule-head {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .service-icon {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
+    .capsule-icon {
+      width: 42px;
+      height: 42px;
       border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: all 0.2s ease;
+      font-size: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .service-item.selected .service-icon {
-      background: rgba(0, 245, 212, 0.18);
-      border-color: var(--neon-mint);
-      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+    .ic-mint { border-color: rgba(0, 245, 212, 0.35); background: rgba(0, 245, 212, 0.12); }
+    .ic-blue { border-color: rgba(0, 210, 255, 0.35); background: rgba(0, 210, 255, 0.12); }
+    .ic-violet { border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.12); }
+    .ic-pink { border-color: rgba(255, 0, 127, 0.35); background: rgba(255, 0, 127, 0.12); }
+    .ic-amber { border-color: rgba(255, 190, 11, 0.35); background: rgba(255, 190, 11, 0.12); }
+
+    .capsule-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--neon-blue);
+      border: 1px solid rgba(0, 210, 255, 0.32);
     }
 
-    /* Colored icon accents */
-    .ic-mint { border-color: rgba(0, 245, 212, 0.35); background: rgba(0, 245, 212, 0.1); }
-    .ic-blue { border-color: rgba(0, 210, 255, 0.35); background: rgba(0, 210, 255, 0.1); }
-    .ic-violet { border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.1); }
-    .ic-pink { border-color: rgba(255, 0, 127, 0.35); background: rgba(255, 0, 127, 0.1); }
-    .ic-amber { border-color: rgba(255, 190, 11, 0.35); background: rgba(255, 190, 11, 0.1); }
-
-    .service-cb {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(7, 5, 20, 0.9);
-      cursor: pointer;
-      display: grid;
-      place-content: center;
-      margin: 0;
-      transition: all 0.2s ease;
-    }
-
-    .service-cb:checked {
-      background: var(--neon-mint);
-      border-color: var(--neon-mint);
-      box-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
-    }
-
-    .service-cb:checked::before {
-      content: "✓";
-      color: #05020e;
-      font-weight: 900;
-      font-size: 13px;
-      line-height: 1;
-    }
-
-    .service-name {
-      font-weight: 600;
+    .capsule-name {
+      font-weight: 700;
       font-size: 14.5px;
       color: #f8fafc;
+      line-height: 1.35;
     }
 
-    .service-price {
+    .capsule-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .capsule-price {
       font-weight: 800;
       font-size: 13px;
       color: var(--neon-mint);
-      white-space: nowrap;
-      background: rgba(0, 245, 212, 0.12);
-      border: 1px solid rgba(0, 245, 212, 0.3);
-      padding: 6px 12px;
-      border-radius: 999px;
-      text-shadow: 0 0 10px rgba(0, 245, 212, 0.35);
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      color: #05020e;
+      border: none;
+      cursor: pointer;
+    }
+
+    .qty-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Cart Dock inside Form Column */
+    .dock-box {
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(7, 5, 20, 0.65);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+      display: grid;
+      gap: 10px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .total-box {
-      margin-top: 16px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-radius: 14px;
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(0, 245, 212, 0.12));
       border: 1px solid rgba(0, 245, 212, 0.4);
-      box-shadow: 0 0 20px rgba(0, 245, 212, 0.12);
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 15.5px;
+      font-size: 15px;
     }
 
     #totalPrice {
       color: var(--neon-mint);
-      font-size: 18px;
-      text-shadow: 0 0 12px rgba(0, 245, 212, 0.45);
+      font-size: 17px;
     }
 
     /* Form Controls */
@@ -323,8 +370,7 @@
     @media (max-width: 640px) {
       body { padding: 12px 10px 30px; }
       .glass { padding: 16px; border-radius: 16px; }
-      .service-item { flex-wrap: wrap; }
-      .service-price { margin-left: auto; }
+      .capsule-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -347,30 +393,54 @@
     </div>
 
     <div class="layout">
-      <!-- Services List -->
+      <!-- 5-Konsepsiya: Tibbiy Kapsula Vending Deck -->
       <div class="glass sec-violet">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
-            <h2 style="margin:0; font-size:21px; font-weight:800;">👩‍⚕️ Umumiy Hamshira xizmatlari</h2>
-            <div class="muted" style="margin-top:4px;">Kerakli muolajalarni belgilang — narx avtomatik hisoblanadi</div>
+            <h2 style="margin:0; font-size:21px; font-weight:800;">💊 Tibbiy Kapsula Vending Deck</h2>
+            <div class="muted" style="margin-top:4px;">Muolaja kapsulasini tanlang, kerakli sonini oshiring va savatga soling</div>
+          </div>
+          <input id="capsuleSearch" type="search" placeholder="🔍 Muolaja qidirish..." style="min-width:200px;" />
+        </div>
+
+        <div class="deck-toolbar">
+          <div class="cat-pills" id="catPills">
+            <button type="button" class="cat-btn active" data-cat="all">Barchasi</button>
+            <button type="button" class="cat-btn" data-cat="Kapelnitsa">Kapelnitsa</button>
+            <button type="button" class="cat-btn" data-cat="Ukol">Ukol</button>
+            <button type="button" class="cat-btn" data-cat="Parvarish">Parvarish</button>
+            <button type="button" class="cat-btn" data-cat="Tezkor">Tezkor</button>
           </div>
         </div>
-        <div id="serviceList" class="service-list"></div>
-        <div class="total-box">
-          <span>Jami taxminiy narx:</span>
-          <span id="totalPrice">0 so'm</span>
-        </div>
+
+        <div id="serviceList" class="capsule-grid"></div>
       </div>
 
-      <!-- Order Form -->
+      <!-- Kapsula Savati + Order Form -->
       <div class="glass sec-mint" style="position:sticky; top:20px;">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
           <div style="width:42px; height:42px; border-radius:12px; background:rgba(0,245,212,0.15); border:1px solid var(--neon-mint); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 14px rgba(0,245,212,0.25);">⚡</div>
           <div>
-            <h1 style="margin:0; font-size:22px; font-weight:800;">DR.HAUS</h1>
+            <h1 style="margin:0; font-size:21px; font-weight:800;">Kapsula Savati</h1>
             <div class="muted">Tezkor buyurtma qoldirish</div>
           </div>
         </div>
+
+        <div class="dock-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px; color:#fff;">🧺 Tanlangan kapsulalar</strong>
+            <span class="muted" id="deckCount">0 ta</span>
+          </div>
+          <div id="deckItems" class="muted">Hali kapsula tanlanmagan.</div>
+          <div class="total-box">
+            <span>Jami taxminiy narx:</span>
+            <span id="totalPrice">0 so'm</span>
+          </div>
+          <button type="button" id="syncDeckBtn" class="secondary" style="padding:9px 12px; font-size:13px;">
+            ↻ Muolajalarni formaga tushirish
+          </button>
+        </div>
+
         <form id="orderForm" style="display:grid; gap:12px;">
           <input id="patientName" placeholder="👤 Bemor F.I.Sh" required />
           <input id="phone" placeholder="📞 Telefon (+998...)" required />
@@ -419,65 +489,142 @@
     }
 
     const SERVICES = [
-      { icon: "🏠", color: "ic-mint",   name: "Uyga chaqirish xizmati", note: "*(+tungi vaqtda taksi alohida)", price: 30000 },
-      { icon: "💉", color: "ic-blue",   name: "Tomir ichiga ukol (vena orqali)", price: 20000 },
-      { icon: "🩺", color: "ic-violet", name: "Yonboshga ukol (V/M)", price: 20000 },
-      { icon: "🩹", color: "ic-pink",   name: "Venaga kateter qo'yish", price: 40000 },
-      { icon: "💧", color: "ic-blue",   name: "Sistema (kapelnitsa)", price: 30000 },
-      { icon: "🩹", color: "ic-amber",  name: "Yaralarni bog'lash / ishlov berish (toza jarohat)", price: 30000 },
-      { icon: "🎯", color: "ic-violet", name: "Kindik sohasiga inyeksiya", price: 20000 },
-      { icon: "🫧", color: "ic-blue",   name: "Klizma qilish", price: 100000 },
-      { icon: "🫀", color: "ic-pink",   name: "Qon bosimi o'lchash", price: 10000 },
-      { icon: "⏳", color: "ic-amber",  name: "Sekin ketadigan sistema (Kapelnitsa) *har soatiga", price: 50000 },
-      { icon: "✨", color: "ic-mint",   name: "Teri ostiga inyeksiya", price: 20000 },
-      { icon: "🏥", color: "ic-violet", name: "Siydik yo'liga kateter o'rnatish / almashtirish", price: 100000 }
+      { icon: "🏠", color: "ic-mint",   cat: "Tezkor",      name: "Uyga chaqirish xizmati", note: "*(+tungi vaqtda taksi alohida)", price: 30000 },
+      { icon: "💉", color: "ic-blue",   cat: "Ukol",        name: "Tomir ichiga ukol (vena orqali)", price: 20000 },
+      { icon: "🩺", color: "ic-violet", cat: "Ukol",        name: "Yonboshga ukol (V/M)", price: 20000 },
+      { icon: "🩹", color: "ic-pink",   cat: "Parvarish",   name: "Venaga kateter qo'yish", price: 40000 },
+      { icon: "💧", color: "ic-blue",   cat: "Kapelnitsa",  name: "Sistema (kapelnitsa)", price: 30000 },
+      { icon: "🩹", color: "ic-amber",  cat: "Parvarish",   name: "Yaralarni bog'lash / ishlov berish (toza jarohat)", price: 30000 },
+      { icon: "🎯", color: "ic-violet", cat: "Ukol",        name: "Kindik sohasiga inyeksiya", price: 20000 },
+      { icon: "🫧", color: "ic-blue",   cat: "Parvarish",   name: "Klizma qilish", price: 100000 },
+      { icon: "🫀", color: "ic-pink",   cat: "Tezkor",      name: "Qon bosimi o'lchash", price: 10000 },
+      { icon: "⏳", color: "ic-amber",  cat: "Kapelnitsa",  name: "Sekin ketadigan sistema (Kapelnitsa) *har soatiga", price: 50000 },
+      { icon: "✨", color: "ic-mint",   cat: "Ukol",        name: "Teri ostiga inyeksiya", price: 20000 },
+      { icon: "🏥", color: "ic-violet", cat: "Parvarish",   name: "Siydik yo'liga kateter o'rnatish / almashtirish", price: 100000 }
     ];
 
     const serviceListEl = document.getElementById("serviceList");
+    const deckItemsEl = document.getElementById("deckItems");
+    const deckCountEl = document.getElementById("deckCount");
     const totalPriceEl = document.getElementById("totalPrice");
     const issueEl = document.getElementById("issue");
     const paymentMethodEl = document.getElementById("paymentMethod");
-    const selectedIndexes = new Set();
+    const capsuleSearchEl = document.getElementById("capsuleSearch");
+    const syncDeckBtn = document.getElementById("syncDeckBtn");
+
+    const qtyMap = new Map();
+    let activeCat = "all";
 
     const formatSum = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
-    function updateSummary() {
-      let total = 0; const names = [];
-      selectedIndexes.forEach((idx) => {
-        total += SERVICES[idx].price;
-        names.push(`${SERVICES[idx].name} (${formatSum(SERVICES[idx].price)})`);
+
+    function syncIssueField() {
+      const parts = [];
+      qtyMap.forEach((qty, idx) => {
+        if (qty <= 0) return;
+        const srv = SERVICES[idx];
+        parts.push(qty > 1 ? `${srv.name} x${qty} (${formatSum(srv.price * qty)})` : `${srv.name} (${formatSum(srv.price)})`);
       });
+      if (parts.length) issueEl.value = parts.join(", ");
+    }
+
+    function renderDeckAndTotal() {
+      let total = 0;
+      let totalQty = 0;
+      deckItemsEl.innerHTML = "";
+
+      qtyMap.forEach((qty, idx) => {
+        if (qty <= 0) return;
+        const srv = SERVICES[idx];
+        total += srv.price * qty;
+        totalQty += qty;
+
+        const row = document.createElement("div");
+        row.className = "dock-row";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700; color:#fff;">${srv.icon} ${srv.name}</div>
+            <div class="muted">${formatSum(srv.price * qty)}</div>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn secondary" data-dec="${idx}">-</button>
+            <strong style="min-width:18px; text-align:center;">${qty}</strong>
+            <button type="button" class="qty-btn" data-inc="${idx}">+</button>
+          </div>`;
+        row.querySelector("[data-dec]").addEventListener("click", () => changeQty(idx, -1));
+        row.querySelector("[data-inc]").addEventListener("click", () => changeQty(idx, 1));
+        deckItemsEl.appendChild(row);
+      });
+
+      if (!totalQty) deckItemsEl.textContent = "Hali kapsula tanlanmagan.";
+      deckCountEl.textContent = `${totalQty} ta`;
       totalPriceEl.textContent = formatSum(total);
-      if (names.length) issueEl.value = names.join(", ");
       return total;
     }
 
-    SERVICES.forEach((srv, idx) => {
-      const label = document.createElement("label");
-      label.className = "service-item";
-      label.innerHTML = `
-        <div class="service-left">
-          <input type="checkbox" class="service-cb" />
-          <div class="service-icon ${srv.color}">${srv.icon}</div>
+    function changeQty(idx, delta) {
+      const next = Math.max(0, (qtyMap.get(idx) || 0) + delta);
+      if (next === 0) qtyMap.delete(idx);
+      else qtyMap.set(idx, next);
+      renderCapsules();
+      renderDeckAndTotal();
+      syncIssueField();
+    }
+
+    function renderCapsules() {
+      const q = (capsuleSearchEl.value || "").trim().toLowerCase();
+      serviceListEl.innerHTML = "";
+
+      SERVICES.forEach((srv, idx) => {
+        if (activeCat !== "all" && srv.cat !== activeCat) return;
+        if (q && !`${srv.name} ${srv.cat}`.toLowerCase().includes(q)) return;
+
+        const qty = qtyMap.get(idx) || 0;
+        const card = document.createElement("div");
+        card.className = `capsule-card ${qty > 0 ? "selected" : ""}`;
+        card.innerHTML = `
           <div>
-            <div class="service-name">${srv.name}</div>
-            ${srv.note ? `<div class="muted" style="color:var(--neon-amber); margin-top:2px;">${srv.note}</div>` : ""}
+            <div class="capsule-head">
+              <div class="capsule-icon ${srv.color}">${srv.icon}</div>
+              <span class="capsule-tag">${srv.cat}</span>
+            </div>
+            <div class="capsule-name" style="margin-top:10px;">${srv.name}</div>
+            ${srv.note ? `<div class="muted" style="color:var(--neon-amber); margin-top:4px;">${srv.note}</div>` : ""}
           </div>
-        </div>
-        <div class="service-price">${formatSum(srv.price)}</div>`;
-      const cb = label.querySelector("input");
-      cb.addEventListener("change", () => {
-        selectedIndexes[cb.checked ? "add" : "delete"](idx);
-        label.classList.toggle("selected", cb.checked);
-        updateSummary();
+          <div class="capsule-foot">
+            <span class="capsule-price">${formatSum(srv.price)}</span>
+            <div class="qty-box">
+              ${qty > 0 ? `<button type="button" class="qty-btn secondary" data-dec="${idx}">-</button><strong style="min-width:16px;text-align:center;">${qty}</strong>` : ""}
+              <button type="button" class="qty-btn" data-inc="${idx}">${qty > 0 ? "+" : "+ Kapsula"}</button>
+            </div>
+          </div>`;
+        card.querySelector("[data-inc]").addEventListener("click", () => changeQty(idx, 1));
+        const decBtn = card.querySelector("[data-dec]");
+        if (decBtn) decBtn.addEventListener("click", () => changeQty(idx, -1));
+        serviceListEl.appendChild(card);
       });
-      serviceListEl.appendChild(label);
+    }
+
+    document.querySelectorAll("#catPills .cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#catPills .cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderCapsules();
+      });
     });
+
+    capsuleSearchEl.addEventListener("input", renderCapsules);
+    syncDeckBtn.addEventListener("click", syncIssueField);
+
+    renderCapsules();
+    renderDeckAndTotal();
 
     const form = document.getElementById("orderForm");
     const msg = document.getElementById("msg");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const totalAmount = updateSummary();
+      syncIssueField();
+      const totalAmount = renderDeckAndTotal();
       const patientChatId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
       const payload = {
         event: "new_order", patientChatId,
@@ -506,11 +653,17 @@
         if (TELEGRAM_WEBHOOK_URL && !TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) {
           fetch(TELEGRAM_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
         }
-        form.reset(); paymentMethodEl.value = "Naqd"; selectedIndexes.clear();
-        document.querySelectorAll(".service-item").forEach((el) => { el.classList.remove("selected"); el.querySelector("input").checked = false; });
-        totalPriceEl.textContent = "0 so'm";
-        msg.style.color = "#00f5d4"; msg.textContent = "✅ Buyurtma muvaffaqiyatli qabul qilindi!";
-      } catch (err) { msg.style.color = "#ff85c0"; msg.textContent = "❌ Xato: " + err.message; }
+        form.reset();
+        paymentMethodEl.value = "Naqd";
+        qtyMap.clear();
+        renderCapsules();
+        renderDeckAndTotal();
+        msg.style.color = "#00f5d4";
+        msg.textContent = "✅ Buyurtma muvaffaqiyatli qabul qilindi!";
+      } catch (err) {
+        msg.style.color = "#ff85c0";
+        msg.textContent = "❌ Xato: " + err.message;
+      }
     });
 
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
