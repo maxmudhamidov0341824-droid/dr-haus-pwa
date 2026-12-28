@@ -356,19 +356,35 @@
       border-top: 1px dashed rgba(255, 255, 255, 0.1);
     }
 
-    /* QR Box */
+    /* Compact QR Modal */
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(4, 3, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qr-modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-color: rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 36px rgba(0, 210, 255, 0.2);
+    }
     .qr-box {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       flex-wrap: wrap;
-      margin-top: 16px;
-      padding: 16px;
+      margin-top: 14px;
+      padding: 14px;
       background: rgba(7, 5, 20, 0.55);
       border-radius: 16px;
       border: 1px solid rgba(0, 210, 255, 0.2);
     }
-
     .qr-img {
       background: #fff;
       padding: 10px;
@@ -465,7 +481,10 @@
         <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
         <a class="navlink" href="./bemor.html">Profilim</a>
       </div>
-      <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
+      <div class="row" style="gap:8px;">
+        <button id="openQrBtn" class="secondary" type="button">📱 QR kod</button>
+        <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
+      </div>
     </div>
 
     <!-- Login Card -->
@@ -518,33 +537,6 @@
         <div class="glass kpi-card kpi-blue">
           <div class="kpi-label">🏥 Klinika ulushi (30%)</div>
           <div class="kpi" id="kpiClinic">0 UZS</div>
-        </div>
-      </div>
-
-      <!-- QR Code Section -->
-      <div class="glass sec-blue">
-        <div class="row">
-          <div>
-            <h3>📱 DR.HAUS QR kod</h3>
-            <div class="muted" style="margin-top:2px;">Telefon kamerasi yoki Telegram bilan ochish</div>
-          </div>
-          <select id="qrTarget">
-            <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/buyurtma.html">Bemor (Buyurtma)</option>
-            <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/operator.html">Operator paneli</option>
-            <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/hamshira.html">Hamshira kabineti</option>
-            <option value="https://t.me/r_haus_poliklinika_bot">Telegram bot</option>
-          </select>
-        </div>
-        <div class="qr-box">
-          <img id="qrImg" class="qr-img" alt="QR" width="150" height="150" />
-          <div style="display:grid; gap:10px; flex:1; min-width:200px;">
-            <div id="qrUrlText" class="muted" style="word-break:break-all; font-family:monospace; font-size:12.5px;"></div>
-            <div class="row" style="justify-content:flex-start;">
-              <button id="copyQrBtn" class="secondary" type="button">📋 Nusxalash</button>
-              <a id="dlQrBtn" class="navlink" style="color:#fff; border-color:rgba(0,210,255,0.4);" download="dr-haus-qr.png">⬇️ PNG yuklash</a>
-            </div>
-            <div id="qrMsg" class="muted" style="color:var(--neon-mint); font-weight:600;"></div>
-          </div>
         </div>
       </div>
 
@@ -626,6 +618,38 @@
         </div>
 
         <div id="ordersBox" class="muted">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact QR Modal -->
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="glass qr-modal-card">
+      <div class="row">
+        <div>
+          <h3 id="qrModalTitle">📱 DR.HAUS QR kod</h3>
+          <div class="muted" style="margin-top:2px;">Telefon kamerasi yoki Telegram bilan ochish</div>
+        </div>
+        <button id="closeQrBtn" class="secondary" type="button">✕</button>
+      </div>
+      <div style="margin-top:12px;">
+        <select id="qrTarget" style="width:100%;">
+          <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/buyurtma.html">Bemor (Buyurtma)</option>
+          <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/operator.html">Operator paneli</option>
+          <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/hamshira.html">Hamshira kabineti</option>
+          <option value="https://t.me/r_haus_poliklinika_bot">Telegram bot</option>
+        </select>
+      </div>
+      <div class="qr-box">
+        <img id="qrImg" class="qr-img" alt="QR" width="140" height="140" />
+        <div style="display:grid; gap:10px; flex:1; min-width:190px;">
+          <div id="qrUrlText" class="muted" style="word-break:break-all; font-family:monospace; font-size:12px;"></div>
+          <div class="row" style="justify-content:flex-start;">
+            <button id="copyQrBtn" class="secondary" type="button">📋 Nusxalash</button>
+            <a id="dlQrBtn" class="navlink" style="color:#fff; border-color:rgba(0,210,255,0.4);" download="dr-haus-qr.png">⬇️ PNG</a>
+          </div>
+          <div id="qrMsg" class="muted" style="color:var(--neon-mint); font-weight:600;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -968,6 +992,9 @@
       });
     });
 
+    const qrModal = document.getElementById("qrModal");
+    const openQrBtn = document.getElementById("openQrBtn");
+    const closeQrBtn = document.getElementById("closeQrBtn");
     const qrTarget = document.getElementById("qrTarget");
     const qrImg = document.getElementById("qrImg");
     const qrUrlText = document.getElementById("qrUrlText");
@@ -977,6 +1004,9 @@
       const src = `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data=${encodeURIComponent(url)}`;
       qrImg.src = src; dlQrBtn.href = src; qrUrlText.textContent = url;
     }
+    openQrBtn.addEventListener("click", () => qrModal.classList.remove("hidden"));
+    closeQrBtn.addEventListener("click", () => qrModal.classList.add("hidden"));
+    qrModal.addEventListener("click", (e) => { if (e.target === qrModal) qrModal.classList.add("hidden"); });
     qrTarget.addEventListener("change", drawQr);
     document.getElementById("copyQrBtn").addEventListener("click", async () => {
       await navigator.clipboard.writeText(qrTarget.value).catch(() => {});
