@@ -61,7 +61,6 @@
       transition: all 0.25s ease;
     }
 
-    /* Navbar */
     .navbar {
       padding: 12px 18px;
       display: flex;
@@ -195,7 +194,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* 5 Collapsible Columns */
     .board-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(265px, 1fr));
@@ -205,11 +203,7 @@
       padding-bottom: 6px;
     }
 
-    .board-col {
-      padding: 16px;
-      display: grid;
-      gap: 10px;
-    }
+    .board-col { padding: 16px; display: grid; gap: 10px; }
 
     .col-toggle {
       width: 100%;
@@ -227,45 +221,14 @@
       text-align: left;
     }
 
-    .col-toggle:hover {
-      transform: none;
-      box-shadow: none;
-      color: var(--neon-mint);
-    }
-
-    .col-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .col-chevron {
-      font-size: 12px;
-      color: var(--muted);
-      transition: transform 0.2s ease;
-    }
-
-    .board-col.collapsed {
-      padding-bottom: 12px;
-    }
-
-    .board-col.collapsed .col-toggle {
-      padding-bottom: 0;
-      border-bottom-color: transparent;
-    }
-
-    .board-col.collapsed .col-chevron {
-      transform: rotate(-90deg);
-    }
-
-    .board-col.collapsed .col-body {
-      display: none;
-    }
-
-    .col-body {
-      display: grid;
-      gap: 10px;
-    }
+    .col-toggle:hover { transform: none; box-shadow: none; color: var(--neon-mint); }
+    .col-title-wrap { display: flex; align-items: center; gap: 6px; }
+    .col-chevron { font-size: 12px; color: var(--muted); transition: transform 0.2s ease; }
+    .board-col.collapsed { padding-bottom: 12px; }
+    .board-col.collapsed .col-toggle { padding-bottom: 0; border-bottom-color: transparent; }
+    .board-col.collapsed .col-chevron { transform: rotate(-90deg); }
+    .board-col.collapsed .col-body { display: none; }
+    .col-body { display: grid; gap: 10px; }
 
     .tag {
       display: inline-flex;
@@ -280,30 +243,10 @@
       border: 1px solid rgba(0, 245, 212, 0.35);
     }
 
-    .tag.pending {
-      background: rgba(255, 190, 11, 0.15);
-      color: var(--neon-amber);
-      border-color: rgba(255, 190, 11, 0.4);
-    }
-
-    .tag.blue {
-      background: rgba(0, 210, 255, 0.15);
-      color: var(--neon-blue);
-      border-color: rgba(0, 210, 255, 0.4);
-    }
-
-    .tag.violet {
-      background: rgba(168, 85, 247, 0.18);
-      color: #e9d5ff;
-      border-color: rgba(168, 85, 247, 0.45);
-    }
-
-    .tag.allergy {
-      background: rgba(255, 0, 127, 0.2);
-      color: #ff85c0;
-      border-color: rgba(255, 0, 127, 0.55);
-      box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
-    }
+    .tag.pending { background: rgba(255, 190, 11, 0.15); color: var(--neon-amber); border-color: rgba(255, 190, 11, 0.4); }
+    .tag.blue { background: rgba(0, 210, 255, 0.15); color: var(--neon-blue); border-color: rgba(0, 210, 255, 0.4); }
+    .tag.violet { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); }
+    .tag.allergy { background: rgba(255, 0, 127, 0.2); color: #ff85c0; border-color: rgba(255, 0, 127, 0.55); box-shadow: 0 0 10px rgba(255, 0, 127, 0.25); }
 
     .order {
       padding: 14px;
@@ -315,10 +258,7 @@
       transition: all 0.2s ease;
     }
 
-    .order:hover {
-      border-color: rgba(0, 210, 255, 0.45);
-      box-shadow: 0 0 18px rgba(0, 210, 255, 0.12);
-    }
+    .order:hover { border-color: rgba(0, 210, 255, 0.45); box-shadow: 0 0 18px rgba(0, 210, 255, 0.12); }
 
     .controls-bar {
       display: flex;
@@ -329,18 +269,8 @@
       border-top: 1px dashed rgba(255, 255, 255, 0.1);
     }
 
-    .controls-bar select,
-    .controls-bar input {
-      padding: 8px 10px;
-      font-size: 12.5px;
-      flex: 1 1 110px;
-    }
-
-    .controls-bar button {
-      padding: 8px 12px;
-      font-size: 12.5px;
-      width: 100%;
-    }
+    .controls-bar select, .controls-bar input { padding: 8px 10px; font-size: 12.5px; flex: 1 1 110px; }
+    .controls-bar button { padding: 8px 12px; font-size: 12.5px; width: 100%; }
 
     .login-card {
       max-width: 420px;
@@ -377,10 +307,7 @@
 <body>
   <div class="wrap">
     <div class="glass navbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        DR.HAUS
-      </div>
+      <div class="brand"><span class="brand-dot"></span>DR.HAUS</div>
       <div class="nav-links">
         <a class="navlink" href="./index.html">Direktor</a>
         <a class="navlink active" href="./operator.html">Operator</a>
@@ -429,19 +356,15 @@
             <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
             <option value="Terminal">Terminal</option>
           </select>
-          <input id="dateFilter" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" title="Sana bo'yicha qidirish (dd-mm-yyyy)" style="width:132px;" />
-          <button id="clearDateBtn" class="secondary" type="button" title="Sanani tozalash">✕ Sana</button>
+          <input id="dateFilter" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" style="width:132px;" />
+          <button id="clearDateBtn" class="secondary" type="button">✕ Sana</button>
         </div>
       </div>
 
-      <!-- 5 Collapsible Columns -->
       <div class="board-grid">
         <div class="glass board-col sec-amber">
           <button type="button" class="col-toggle" aria-expanded="true">
-            <span class="col-title-wrap">
-              <span class="col-chevron">▾</span>
-              <h3>🆕 Yangi chaqiruvlar</h3>
-            </span>
+            <span class="col-title-wrap"><span class="col-chevron">▾</span><h3>🆕 Yangi chaqiruvlar</h3></span>
             <span class="tag pending" id="countNew">0</span>
           </button>
           <div id="colNew" class="col-body muted">Yuklanmoqda...</div>
@@ -449,10 +372,7 @@
 
         <div class="glass board-col sec-violet">
           <button type="button" class="col-toggle" aria-expanded="true">
-            <span class="col-title-wrap">
-              <span class="col-chevron">▾</span>
-              <h3>⏳ Tayinlanmaganlar</h3>
-            </span>
+            <span class="col-title-wrap"><span class="col-chevron">▾</span><h3>⏳ Tayinlanmaganlar</h3></span>
             <span class="tag violet" id="countUnassigned">0</span>
           </button>
           <div id="colUnassigned" class="col-body muted">Yuklanmoqda...</div>
@@ -460,10 +380,7 @@
 
         <div class="glass board-col sec-blue">
           <button type="button" class="col-toggle" aria-expanded="true">
-            <span class="col-title-wrap">
-              <span class="col-chevron">▾</span>
-              <h3>👩‍⚕️ Tayinlanganlar</h3>
-            </span>
+            <span class="col-title-wrap"><span class="col-chevron">▾</span><h3>👩‍⚕️ Tayinlanganlar</h3></span>
             <span class="tag blue" id="countAssigned">0</span>
           </button>
           <div id="colAssigned" class="col-body muted">Yuklanmoqda...</div>
@@ -471,10 +388,7 @@
 
         <div class="glass board-col sec-mint">
           <button type="button" class="col-toggle" aria-expanded="true">
-            <span class="col-title-wrap">
-              <span class="col-chevron">▾</span>
-              <h3>✅ Yakunlanganlar</h3>
-            </span>
+            <span class="col-title-wrap"><span class="col-chevron">▾</span><h3>✅ Yakunlanganlar</h3></span>
             <span class="tag" id="countCompleted">0</span>
           </button>
           <div id="colCompleted" class="col-body muted">Yuklanmoqda...</div>
@@ -482,10 +396,7 @@
 
         <div class="glass board-col sec-blue">
           <button type="button" class="col-toggle" aria-expanded="true">
-            <span class="col-title-wrap">
-              <span class="col-chevron">▾</span>
-              <h3>📋 Barchasi</h3>
-            </span>
+            <span class="col-title-wrap"><span class="col-chevron">▾</span><h3>📋 Barchasi</h3></span>
             <span class="tag blue" id="countAll">0</span>
           </button>
           <div id="colAll" class="col-body muted">Yuklanmoqda...</div>
@@ -575,18 +486,12 @@
     dateFilter.addEventListener("input", () => {
       const digits = dateFilter.value.replace(/\D/g, "").slice(0, 8);
       let formatted = digits;
-      if (digits.length > 4) {
-        formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
-      } else if (digits.length > 2) {
-        formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
-      }
+      if (digits.length > 4) formatted = `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+      else if (digits.length > 2) formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
       dateFilter.value = formatted;
       renderOrders();
     });
-    clearDateBtn.addEventListener("click", () => {
-      dateFilter.value = "";
-      renderOrders();
-    });
+    clearDateBtn.addEventListener("click", () => { dateFilter.value = ""; renderOrders(); });
 
     function sendWebhook(payload) {
       if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
@@ -668,13 +573,8 @@
     function fillColumn(containerEl, badgeEl, items, emptyText) {
       containerEl.innerHTML = "";
       badgeEl.textContent = String(items.length);
-      if (!items.length) {
-        containerEl.textContent = emptyText;
-        return;
-      }
-      items.forEach(({ id, data }) => {
-        containerEl.appendChild(createOrderCard(id, data));
-      });
+      if (!items.length) { containerEl.textContent = emptyText; return; }
+      items.forEach(({ id, data }) => containerEl.appendChild(createOrderCard(id, data)));
     }
 
     function renderOrders() {
@@ -683,13 +583,7 @@
       const payVal = payFilter.value;
       const dateQuery = normalizeDateQuery(dateFilter.value);
 
-      const lists = {
-        new: [],
-        unassigned: [],
-        assigned: [],
-        completed: [],
-        all: []
-      };
+      const lists = { new: [], unassigned: [], assigned: [], completed: [], all: [] };
 
       latestOrdersSnap.forEach((d) => {
         const x = d.data();
@@ -726,6 +620,7 @@
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
       catch (err) { loginErr.textContent = err.message; }
     });
+
     logoutBtn.addEventListener("click", async () => {
       cleanup();
       clearRoleSession();
