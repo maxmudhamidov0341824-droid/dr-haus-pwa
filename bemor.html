@@ -232,8 +232,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { saveRoleSession, getSavedRoleSession, clearRoleSession } from "./auth-session.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
@@ -248,6 +249,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const STORAGE_KEY = "drhaus_patient_profile_v1";
     const panel = document.getElementById("panel");
     const pNick = document.getElementById("pNick");
@@ -260,11 +263,13 @@
 
     let currentUser = null;
     let unsubByUid = null, unsubByPhone = null;
+    let authRedirectTimer = null;
     let ordersMap = new Map();
 
     const normPhone = (s) => (s || "").replace(/[^\d+]/g, "").trim();
 
     function cleanup() {
+      if (authRedirectTimer) { clearTimeout(authRedirectTimer); authRedirectTimer = null; }
       if (unsubByUid) { unsubByUid(); unsubByUid = null; }
       if (unsubByPhone) { unsubByPhone(); unsubByPhone = null; }
       ordersMap.clear();
@@ -310,7 +315,9 @@
     }
 
     function subscribeOrders(uid, phone) {
-      cleanup();
+      if (unsubByUid) { unsubByUid(); unsubByUid = null; }
+      if (unsubByPhone) { unsubByPhone(); unsubByPhone = null; }
+      ordersMap.clear();
       if (uid) {
         unsubByUid = onSnapshot(query(collection(db, "orders"), where("patientUid", "==", uid)), (qs) => {
           qs.docChanges().forEach((ch) => {
@@ -334,6 +341,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       cleanup();
+      clearRoleSession();
       await signOut(auth);
       window.location.replace("./login.html");
     });
@@ -342,16 +350,24 @@
       cleanup();
       currentUser = user;
       if (!user) {
+        const saved = getSavedRoleSession();
+        if (saved.role === "patient") {
+          authRedirectTimer = setTimeout(() => {
+            if (!auth.currentUser) window.location.replace("./login.html");
+          }, 1500);
+          return;
+        }
         window.location.replace("./login.html");
         return;
       }
 
       const uSnap = await getDoc(doc(db, "users", user.uid));
       const u = uSnap.data() || {};
-      if (u.role === "direktor") { window.location.replace("./index.html"); return; }
-      if (u.role === "operator") { window.location.replace("./operator.html"); return; }
-      if (u.role === "nurse") { window.location.replace("./hamshira.html"); return; }
+      if (u.role === "direktor") { saveRoleSession("direktor", "./index.html"); window.location.replace("./index.html"); return; }
+      if (u.role === "operator") { saveRoleSession("operator", "./operator.html"); window.location.replace("./operator.html"); return; }
+      if (u.role === "nurse") { saveRoleSession("nurse", "./hamshira.html"); window.location.replace("./hamshira.html"); return; }
 
+      saveRoleSession("patient", "./bemor.html");
       panel.classList.remove("hidden");
 
       const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
