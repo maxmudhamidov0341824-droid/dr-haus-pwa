@@ -195,7 +195,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* 5 Always-Open Columns */
+    /* 5 Collapsible Columns */
     .board-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(265px, 1fr));
@@ -209,16 +209,62 @@
       padding: 16px;
       display: grid;
       gap: 10px;
-      min-height: 240px;
     }
 
-    .col-header {
+    .col-toggle {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 10px;
+      padding: 4px 2px 10px;
+      background: transparent;
+      color: var(--text);
+      border: none;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0;
+      box-shadow: none;
+      text-align: left;
+    }
+
+    .col-toggle:hover {
+      transform: none;
+      box-shadow: none;
+      color: var(--neon-mint);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .col-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+
+    .board-col.collapsed {
+      padding-bottom: 12px;
+    }
+
+    .board-col.collapsed .col-toggle {
+      padding-bottom: 0;
+      border-bottom-color: transparent;
+    }
+
+    .board-col.collapsed .col-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .board-col.collapsed .col-body {
+      display: none;
+    }
+
+    .col-body {
+      display: grid;
+      gap: 10px;
     }
 
     .tag {
@@ -388,46 +434,61 @@
         </div>
       </div>
 
-      <!-- 5 Always-Open Columns -->
+      <!-- 5 Collapsible Columns -->
       <div class="board-grid">
         <div class="glass board-col sec-amber">
-          <div class="col-header">
-            <h3>🆕 Yangi chaqiruvlar</h3>
+          <button type="button" class="col-toggle" aria-expanded="true">
+            <span class="col-title-wrap">
+              <span class="col-chevron">▾</span>
+              <h3>🆕 Yangi chaqiruvlar</h3>
+            </span>
             <span class="tag pending" id="countNew">0</span>
-          </div>
-          <div id="colNew" class="muted">Yuklanmoqda...</div>
+          </button>
+          <div id="colNew" class="col-body muted">Yuklanmoqda...</div>
         </div>
 
         <div class="glass board-col sec-violet">
-          <div class="col-header">
-            <h3>⏳ Tayinlanmaganlar</h3>
+          <button type="button" class="col-toggle" aria-expanded="true">
+            <span class="col-title-wrap">
+              <span class="col-chevron">▾</span>
+              <h3>⏳ Tayinlanmaganlar</h3>
+            </span>
             <span class="tag violet" id="countUnassigned">0</span>
-          </div>
-          <div id="colUnassigned" class="muted">Yuklanmoqda...</div>
+          </button>
+          <div id="colUnassigned" class="col-body muted">Yuklanmoqda...</div>
         </div>
 
         <div class="glass board-col sec-blue">
-          <div class="col-header">
-            <h3>👩‍⚕️ Tayinlanganlar</h3>
+          <button type="button" class="col-toggle" aria-expanded="true">
+            <span class="col-title-wrap">
+              <span class="col-chevron">▾</span>
+              <h3>👩‍⚕️ Tayinlanganlar</h3>
+            </span>
             <span class="tag blue" id="countAssigned">0</span>
-          </div>
-          <div id="colAssigned" class="muted">Yuklanmoqda...</div>
+          </button>
+          <div id="colAssigned" class="col-body muted">Yuklanmoqda...</div>
         </div>
 
         <div class="glass board-col sec-mint">
-          <div class="col-header">
-            <h3>✅ Yakunlanganlar</h3>
+          <button type="button" class="col-toggle" aria-expanded="true">
+            <span class="col-title-wrap">
+              <span class="col-chevron">▾</span>
+              <h3>✅ Yakunlanganlar</h3>
+            </span>
             <span class="tag" id="countCompleted">0</span>
-          </div>
-          <div id="colCompleted" class="muted">Yuklanmoqda...</div>
+          </button>
+          <div id="colCompleted" class="col-body muted">Yuklanmoqda...</div>
         </div>
 
         <div class="glass board-col sec-blue">
-          <div class="col-header">
-            <h3>📋 Barchasi</h3>
+          <button type="button" class="col-toggle" aria-expanded="true">
+            <span class="col-title-wrap">
+              <span class="col-chevron">▾</span>
+              <h3>📋 Barchasi</h3>
+            </span>
             <span class="tag blue" id="countAll">0</span>
-          </div>
-          <div id="colAll" class="muted">Yuklanmoqda...</div>
+          </button>
+          <div id="colAll" class="col-body muted">Yuklanmoqda...</div>
         </div>
       </div>
     </div>
@@ -479,6 +540,15 @@
     const countAssigned = document.getElementById("countAssigned");
     const countCompleted = document.getElementById("countCompleted");
     const countAll = document.getElementById("countAll");
+
+    document.querySelectorAll(".col-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const col = btn.closest(".board-col");
+        if (!col) return;
+        const isCollapsed = col.classList.toggle("collapsed");
+        btn.setAttribute("aria-expanded", String(!isCollapsed));
+      });
+    });
 
     function toLocalDdMmYyyy(createdAt) {
       if (!createdAt) return "";
