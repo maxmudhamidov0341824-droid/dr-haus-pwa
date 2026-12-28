@@ -3,64 +3,372 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#070514" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>DR.HAUS — Operator paneli</title>
   <style>
     :root {
-      --bg: #07111f; --panel: rgba(15, 31, 52, 0.85); --border: rgba(110, 231, 183, 0.22);
-      --emerald: #10b981; --text: #e6f1ff; --muted: #94a3b8;
+      --bg: #070514;
+      --panel: rgba(17, 13, 38, 0.78);
+      --neon-mint: #00f5d4;
+      --neon-violet: #a855f7;
+      --neon-blue: #00d2ff;
+      --neon-pink: #ff007f;
+      --neon-amber: #ffbe0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 20px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      margin: 0; min-height: 100vh; color: var(--text); padding: 20px;
-      background: radial-gradient(circle at 15% 15%, #0f3b3a 0%, var(--bg) 55%);
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px 16px 40px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.2) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(0, 210, 255, 0.16) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(0, 245, 212, 0.14) 0px, transparent 50%);
+      background-attachment: fixed;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
-    .glass { background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    a.navlink { text-decoration: none; color: var(--text); padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: rgba(7, 17, 31, 0.7); }
-    input, select, button { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 13.5px; background: rgba(7, 17, 31, 0.85); color: var(--text); }
-    button { background: var(--emerald); color: #04130e; font-weight: 700; border: none; cursor: pointer; }
-    button.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
-    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: rgba(16,185,129,0.16); color: #6ee7b7; }
-    .order { padding: 14px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-top: 12px; display: grid; gap: 10px; }
-    .muted { color: var(--muted); font-size: 13px; }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
+    }
+
+    /* Navbar */
+    .navbar {
+      padding: 12px 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-color: rgba(0, 245, 212, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 245, 212, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.6px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.5);
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--neon-mint);
+      box-shadow: 0 0 14px var(--neon-mint), 0 0 24px var(--neon-mint);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    a.navlink {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    a.navlink:hover {
+      color: #fff;
+      border-color: rgba(0, 210, 255, 0.5);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+    }
+
+    a.navlink.active {
+      color: #05020e;
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sec-blue { border-color: rgba(0, 210, 255, 0.35); box-shadow: 0 0 26px rgba(0, 210, 255, 0.09); }
+    .sec-mint { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 26px rgba(0, 245, 212, 0.09); }
+
+    h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    input, select, button {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      background: rgba(7, 5, 20, 0.85);
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.28);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--neon-mint), #00b4d8);
+      color: #05020e;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.5);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--neon-blue);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 14px 0 6px;
+      padding: 12px;
+      background: rgba(7, 5, 20, 0.55);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--neon-violet), var(--neon-pink));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(0, 245, 212, 0.15);
+      color: var(--neon-mint);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+    }
+
+    .tag.pending {
+      background: rgba(255, 190, 11, 0.15);
+      color: var(--neon-amber);
+      border-color: rgba(255, 190, 11, 0.4);
+    }
+
+    .tag.blue {
+      background: rgba(0, 210, 255, 0.15);
+      color: var(--neon-blue);
+      border-color: rgba(0, 210, 255, 0.4);
+    }
+
+    .tag.allergy {
+      background: rgba(255, 0, 127, 0.2);
+      color: #ff85c0;
+      border-color: rgba(255, 0, 127, 0.55);
+      box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
+    }
+
+    .order {
+      padding: 16px;
+      background: rgba(7, 5, 20, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .order:hover {
+      border-color: rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.1);
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .login-card {
+      max-width: 420px;
+      margin: 48px auto;
+      width: 100%;
+      text-align: center;
+      border-color: rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 36px rgba(0, 210, 255, 0.18);
+    }
+
+    .login-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 210, 255, 0.25), rgba(168, 85, 247, 0.25));
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
     .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px 10px 30px; }
+      .glass { padding: 16px; border-radius: 16px; }
+      .controls-bar > * { flex: 1 1 140px; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="glass row" style="padding:12px 18px;">
-      <div class="row" style="gap:8px;">
+    <div class="glass navbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        DR.HAUS
+      </div>
+      <div class="nav-links">
         <a class="navlink" href="./index.html">Direktor</a>
-        <a class="navlink" href="./operator.html">Operator</a>
+        <a class="navlink active" href="./operator.html">Operator</a>
         <a class="navlink" href="./hamshira.html">Hamshira</a>
         <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
       </div>
-      <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+      <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
     </div>
 
-    <div id="loginCard" class="glass" style="max-width:420px;margin:24px auto;width:100%;">
-      <h2 style="margin:0 0 8px;">Operator kirishi</h2>
-      <form id="loginForm" style="display:grid;gap:12px;">
+    <div id="loginCard" class="glass login-card">
+      <div class="login-icon">🎧</div>
+      <h2 style="margin-bottom:6px;">Operator kirishi</h2>
+      <p class="muted" style="margin:0 0 20px;">DR.HAUS dispetcherlik paneli</p>
+      <form id="loginForm" style="display:grid;gap:12px;text-align:left;">
         <input id="email" type="email" placeholder="operator@drhaus.uz" required />
         <input id="password" type="password" placeholder="Parol" required />
-        <button type="submit">Kirish</button>
+        <button type="submit" style="margin-top:4px;padding:12px;">Kirish</button>
       </form>
-      <div id="loginErr" class="muted" style="color:#fda4af;margin-top:10px;"></div>
+      <div id="loginErr" class="muted" style="color:#ff85c0;margin-top:12px;font-weight:600;"></div>
     </div>
 
-    <div id="panel" class="hidden" style="display:grid;gap:16px;">
-      <div class="glass row">
-        <div><span class="tag">OPERATOR</span><h2 id="opName" style="margin:6px 0 0;">DR.HAUS</h2></div>
+    <div id="panel" class="hidden" style="display:grid;gap:20px;">
+      <div class="glass row sec-blue">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(0,210,255,0.15);border:1px solid var(--neon-blue);box-shadow:0 0 16px rgba(0,210,255,0.25);display:flex;align-items:center;justify-content:center;font-size:22px;">🎧</div>
+          <div>
+            <span class="tag blue">OPERATOR PANELI</span>
+            <h2 id="opName" style="margin-top:6px;">DR.HAUS</h2>
+          </div>
+        </div>
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
-      <div class="glass">
-        <h3 style="margin:0 0 6px;">Buyurtmalarni taqsimlash va kuzatish</h3>
-        <div id="ordersBox">Yuklanmoqda...</div>
+
+      <div class="glass sec-mint">
+        <div class="row">
+          <h3>📋 Buyurtmalarni taqsimlash va kuzatish</h3>
+          <span class="tag" id="orderCountBadge">0 ta</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="tab-group" id="statusTabs">
+            <button type="button" class="tab-btn active" data-status="all">Barchasi</button>
+            <button type="button" class="tab-btn" data-status="new">Yangi</button>
+            <button type="button" class="tab-btn" data-status="assigned">Biriktirilgan</button>
+            <button type="button" class="tab-btn" data-status="completed">Yakunlangan</button>
+          </div>
+          <input id="searchInp" type="search" placeholder="🔍 Ism, tel yoki manzil..." style="flex:1;min-width:190px;" />
+          <select id="payFilter">
+            <option value="all">Barcha to'lovlar</option>
+            <option value="Naqd">Naqd</option>
+            <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
+            <option value="Terminal">Terminal</option>
+          </select>
+        </div>
+
+        <div id="ordersBox" class="muted">Yuklanmoqda...</div>
       </div>
     </div>
   </div>
@@ -94,6 +402,22 @@
     let latestOrdersSnap = null;
     let unsubOrders = null, unsubNurses = null;
 
+    let activeStatusFilter = "all";
+    const searchInp = document.getElementById("searchInp");
+    const payFilter = document.getElementById("payFilter");
+    const orderCountBadge = document.getElementById("orderCountBadge");
+
+    document.querySelectorAll("#statusTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#statusTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeStatusFilter = btn.dataset.status;
+        renderOrders();
+      });
+    });
+    searchInp.addEventListener("input", renderOrders);
+    payFilter.addEventListener("change", renderOrders);
+
     function sendWebhook(payload) {
       if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
       fetch(TELEGRAM_WEBHOOK_URL, {
@@ -111,29 +435,48 @@
     function renderOrders() {
       if (!latestOrdersSnap) return;
       ordersBox.innerHTML = "";
+      let shownCount = 0;
+      const qText = searchInp.value.trim().toLowerCase();
+      const payVal = payFilter.value;
+
       latestOrdersSnap.forEach((d) => {
         const x = d.data();
         const amt = Number(x.amount || 0);
+        const status = x.status || "new";
         const payMethod = x.paymentMethod || "Naqd";
+
+        if (activeStatusFilter !== "all" && status !== activeStatusFilter) return;
+        if (payVal !== "all" && payMethod !== payVal) return;
+        if (qText) {
+          const hay = `${x.patientName || x.patient || ""} ${x.phone || ""} ${x.address || ""} ${x.issue || ""}`.toLowerCase();
+          if (!hay.includes(qText)) return;
+        }
+
+        shownCount++;
         const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
         const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
         const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])].map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`).join("");
         const holdLabel = x.holdStatus === "settled" ? "30% balansga tushgan" : (x.holdStatus === "held" ? "30% ushlab turilibdi" : "30% kutilmoqda");
+
+        const allergyRaw = (x.allergy || "").trim();
+        const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+
         const div = document.createElement("div");
         div.className = "order";
         div.innerHTML = `
           <div class="row">
-            <strong>${x.patientName || x.patient || "-"}</strong>
+            <strong style="font-size:15.5px;color:#fff;">👤 ${x.patientName || x.patient || "-"}</strong>
             <div class="row" style="gap:6px;">
-              <span class="tag">${holdLabel}</span>
-              <span class="tag">${payMethod}</span>
-              <span class="tag">${x.status || "new"}</span>
+              ${hasAllergy ? `<span class="tag allergy">⚠️ Allergiya: ${allergyRaw}</span>` : ""}
+              <span class="tag pending">${holdLabel}</span>
+              <span class="tag blue">${payMethod}</span>
+              <span class="tag">${status}</span>
             </div>
           </div>
-          <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
-          <div>${x.issue || x.drug || ""}</div>
-          <div class="muted">Qabul qilgan hamshira: <strong>${x.assignedNurseName || "Hali olinmagan"}</strong></div>
-          <div class="row" style="justify-content:flex-start;">
+          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} ${!hasAllergy ? "• Allergiya: yo'q" : ""}</div>
+          <div style="font-size:14px;color:#e2e8f0;background:rgba(255,255,255,0.04);padding:10px 12px;border-radius:10px;border-left:3px solid var(--neon-blue);">${x.issue || x.drug || "Izoh yo'q"}</div>
+          <div class="muted">Qabul qilgan hamshira: <strong style="color:var(--neon-mint);">${x.assignedNurseName || "Hali olinmagan"}</strong></div>
+          <div class="controls-bar">
             <select class="nurseSel">${options}</select>
             <select class="paySel">${payOptions}</select>
             <input class="amtInp" type="number" min="0" value="${amt}" />
@@ -160,6 +503,9 @@
         });
         ordersBox.appendChild(div);
       });
+
+      if (shownCount === 0) ordersBox.textContent = "Filtr bo'yicha buyurtmalar topilmadi.";
+      orderCountBadge.textContent = `${shownCount} ta`;
     }
 
     loginForm.addEventListener("submit", async (e) => {
