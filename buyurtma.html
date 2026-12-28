@@ -341,6 +341,7 @@
         <a class="navlink" href="./operator.html">Operator</a>
         <a class="navlink" href="./hamshira.html">Hamshira</a>
         <a class="navlink active" href="./buyurtma.html">Buyurtma (Bemor)</a>
+        <a class="navlink" href="./bemor.html">Profilim</a>
       </div>
       <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
     </div>
@@ -407,6 +408,15 @@
 
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
+
+    const PROFILE_STORAGE_KEY = "drhaus_patient_profile_v1";
+    const savedProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "null");
+    if (savedProfile) {
+      if (savedProfile.fullName) patientName.value = savedProfile.fullName;
+      if (savedProfile.phone) phone.value = savedProfile.phone;
+      if (savedProfile.address) address.value = savedProfile.address;
+      if (savedProfile.allergy) allergy.value = savedProfile.allergy;
+    }
 
     const SERVICES = [
       { icon: "🏠", color: "ic-mint",   name: "Uyga chaqirish xizmati", note: "*(+tungi vaqtda taksi alohida)", price: 30000 },
@@ -487,6 +497,12 @@
           assignedNurseName: "",
           createdAt: serverTimestamp()
         });
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
+          fullName: payload.patientName,
+          phone: payload.phone,
+          address: payload.address,
+          allergy: payload.allergy
+        }));
         if (TELEGRAM_WEBHOOK_URL && !TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) {
           fetch(TELEGRAM_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => {});
         }
