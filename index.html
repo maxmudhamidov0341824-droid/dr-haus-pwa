@@ -960,12 +960,17 @@
 
     onAuthStateChanged(auth, async (user) => {
       cleanup();
-      if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
       const snap = await getDoc(doc(db, "users", user.uid));
       const data = snap.data() || {};
       if (!snap.exists() || data.role !== "direktor" || data.active !== true || data.approvalStatus !== "approved") {
         loginErr.textContent = "Faqat tasdiqlangan direktor kira oladi.";
-        await signOut(auth); return;
+        await signOut(auth);
+        window.location.replace("./login.html");
+        return;
       }
       dirName.textContent = data.fullName || user.email;
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
