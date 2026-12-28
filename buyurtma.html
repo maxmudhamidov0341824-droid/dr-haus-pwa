@@ -61,7 +61,6 @@
       transition: all 0.25s ease;
     }
 
-    /* Navbar */
     .navbar {
       padding: 12px 18px;
       display: flex;
@@ -114,7 +113,6 @@
     a.navlink:hover {
       color: #fff;
       border-color: rgba(0, 210, 255, 0.5);
-      box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
     }
 
     a.navlink.active {
@@ -124,12 +122,9 @@
       box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
     }
 
-    /* Section Glows */
     .sec-violet { border-color: rgba(168, 85, 247, 0.35); box-shadow: 0 0 26px rgba(168, 85, 247, 0.1); }
     .sec-mint { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 26px rgba(0, 245, 212, 0.1); }
-    .sec-blue { border-color: rgba(0, 210, 255, 0.35); box-shadow: 0 0 26px rgba(0, 210, 255, 0.1); }
 
-    /* Layout */
     .layout {
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
@@ -140,7 +135,6 @@
       .layout { grid-template-columns: 1fr; }
     }
 
-    /* Vending Controls */
     .deck-toolbar {
       display: flex;
       gap: 10px;
@@ -172,7 +166,6 @@
       border-color: transparent;
     }
 
-    /* Capsule Vending Grid */
     .capsule-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
@@ -195,13 +188,11 @@
     .capsule-card:hover {
       border-color: rgba(0, 210, 255, 0.5);
       transform: translateY(-2px);
-      box-shadow: 0 0 20px rgba(0, 210, 255, 0.15);
     }
 
     .capsule-card.selected {
       border-color: var(--neon-mint);
       background: linear-gradient(155deg, rgba(0, 245, 212, 0.14), rgba(17, 13, 38, 0.94));
-      box-shadow: 0 0 22px rgba(0, 245, 212, 0.22);
     }
 
     .capsule-head {
@@ -283,7 +274,6 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    /* Cart Dock inside Form Column */
     .dock-box {
       margin-bottom: 14px;
       padding: 14px;
@@ -322,7 +312,6 @@
       font-size: 17px;
     }
 
-    /* Form Controls */
     input, select, textarea, button {
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -351,11 +340,6 @@
       margin-top: 4px;
     }
 
-    button[type="submit"]:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 26px rgba(0, 245, 212, 0.55);
-    }
-
     button.secondary {
       background: rgba(255, 255, 255, 0.07);
       color: var(--text);
@@ -376,24 +360,20 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- Top Navbar -->
     <div class="glass navbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        DR.HAUS
+        DR.HAUS — BUYURTMA
       </div>
       <div class="nav-links">
-        <a class="navlink" href="./index.html">Direktor</a>
-        <a class="navlink" href="./operator.html">Operator</a>
-        <a class="navlink" href="./hamshira.html">Hamshira</a>
-        <a class="navlink active" href="./buyurtma.html">Buyurtma (Bemor)</a>
+        <a class="navlink active" href="./buyurtma.html">Buyurtma</a>
         <a class="navlink" href="./bemor.html">Profilim</a>
+        <a class="navlink" href="./login.html">Kirish</a>
       </div>
       <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
     </div>
 
     <div class="layout">
-      <!-- 5-Konsepsiya: Tibbiy Kapsula Vending Deck -->
       <div class="glass sec-violet">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
@@ -416,10 +396,9 @@
         <div id="serviceList" class="capsule-grid"></div>
       </div>
 
-      <!-- Kapsula Savati + Order Form -->
       <div class="glass sec-mint" style="position:sticky; top:20px;">
         <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
-          <div style="width:42px; height:42px; border-radius:12px; background:rgba(0,245,212,0.15); border:1px solid var(--neon-mint); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:0 0 14px rgba(0,245,212,0.25);">⚡</div>
+          <div style="width:42px; height:42px; border-radius:12px; background:rgba(0,245,212,0.15); border:1px solid var(--neon-mint); display:flex; align-items:center; justify-content:center; font-size:20px;">⚡</div>
           <div>
             <h1 style="margin:0; font-size:21px; font-weight:800;">Kapsula Savati</h1>
             <div class="muted">Tezkor buyurtma qoldirish</div>
@@ -461,7 +440,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -474,11 +454,13 @@
       measurementId: "G-HF0PL9P9YC"
     };
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
+    let currentPatientUid = "";
     const PROFILE_STORAGE_KEY = "drhaus_patient_profile_v1";
     const savedProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || "null");
     if (savedProfile) {
@@ -487,6 +469,21 @@
       if (savedProfile.address) address.value = savedProfile.address;
       if (savedProfile.allergy) allergy.value = savedProfile.allergy;
     }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { currentPatientUid = ""; return; }
+      currentPatientUid = user.uid;
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (snap.exists()) {
+          const u = snap.data();
+          if (u.fullName && !patientName.value) patientName.value = u.fullName;
+          if (u.phone && !phone.value) phone.value = u.phone;
+          if (u.address && !address.value) address.value = u.address;
+          if (u.allergy && !allergy.value) allergy.value = u.allergy;
+        }
+      } catch (_) {}
+    });
 
     const SERVICES = [
       { icon: "🏠", color: "ic-mint",   cat: "Tezkor",      name: "Uyga chaqirish xizmati", note: "*(+tungi vaqtda taksi alohida)", price: 30000 },
@@ -628,6 +625,7 @@
       const patientChatId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
       const payload = {
         event: "new_order", patientChatId,
+        patientUid: currentPatientUid,
         patientName: patientName.value.trim(), phone: phone.value.trim(),
         address: address.value.trim(), allergy: allergy.value.trim() || "yo'q",
         issue: issueEl.value.trim(), paymentMethod: paymentMethodEl.value, amount: totalAmount
