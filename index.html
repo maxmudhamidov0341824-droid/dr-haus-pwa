@@ -400,6 +400,44 @@
       font-size: 26px;
     }
 
+    /* Clickable Directory Sections */
+    .dir-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .dir-tab-card {
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(17, 13, 38, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      box-shadow: none;
+      transition: all 0.22s ease;
+    }
+    .dir-tab-card:hover {
+      border-color: var(--neon-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(0, 210, 255, 0.2);
+    }
+    .dir-tab-card.active {
+      border-color: var(--neon-mint);
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.16), rgba(168, 85, 247, 0.16));
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.25);
+    }
+    .dir-count {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--neon-mint);
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.4);
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 640px) {
@@ -519,10 +557,41 @@
         <div id="requestsBox" class="muted">Yuklanmoqda...</div>
       </div>
 
-      <!-- Nurses & Balance -->
-      <div class="glass sec-violet">
-        <h3 style="margin-bottom:8px;">👩‍⚕️ Hamshiralar va balans boshqaruvi</h3>
+      <!-- 2 Clickable Directory Sections: Nurses & Patients -->
+      <div class="dir-tabs">
+        <button type="button" id="openNursesBtn" class="dir-tab-card active">
+          <div>
+            <div class="kpi-label">👩‍⚕️ Ro'yxatdan o'tgan hamshiralar</div>
+            <div class="muted" style="margin-top:4px;">F.I.Sh, tel, manzil, karta va balans</div>
+          </div>
+          <div class="dir-count" id="nursesTotalBadge">0</div>
+        </button>
+
+        <button type="button" id="openPatientsBtn" class="dir-tab-card">
+          <div>
+            <div class="kpi-label">👥 Ro'yxatdan o'tgan bemorlar</div>
+            <div class="muted" style="margin-top:4px;">F.I.Sh, tel, manzil va allergiya</div>
+          </div>
+          <div class="dir-count" id="patientsTotalBadge" style="color:var(--neon-blue);">0</div>
+        </button>
+      </div>
+
+      <!-- Nurses Directory -->
+      <div id="nursesSection" class="glass sec-violet">
+        <div class="row" style="margin-bottom:8px;">
+          <h3>👩‍⚕️ Hamshiralar ro'yxati va balans boshqaruvi</h3>
+          <input id="nurseSearchInp" type="search" placeholder="🔍 Ism, tel, manzil yoki email..." style="min-width:220px;" />
+        </div>
         <div id="nursesBox" class="muted">Yuklanmoqda...</div>
+      </div>
+
+      <!-- Patients Directory -->
+      <div id="patientsSection" class="glass sec-blue hidden">
+        <div class="row" style="margin-bottom:8px;">
+          <h3>👥 Bemorlar ro'yxati</h3>
+          <input id="patientSearchInp" type="search" placeholder="🔍 Ism, tel, manzil yoki allergiya..." style="min-width:220px;" />
+        </div>
+        <div id="patientsBox" class="muted">Yuklanmoqda...</div>
       </div>
 
       <!-- Orders with Filters & Search -->
@@ -580,12 +649,38 @@
     let nurseChatMap = {};
     let nurseUidMap = {};
     let latestOrdersSnap = null;
-    let unsubOrders = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null;
+    let latestNursesDocs = [];
+    let latestPatientsDocs = [];
+    let unsubOrders = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null, unsubPatients = null;
 
     let activeStatusFilter = "all";
     const searchInp = document.getElementById("searchInp");
     const payFilter = document.getElementById("payFilter");
     const orderCountBadge = document.getElementById("orderCountBadge");
+
+    const openNursesBtn = document.getElementById("openNursesBtn");
+    const openPatientsBtn = document.getElementById("openPatientsBtn");
+    const nursesSection = document.getElementById("nursesSection");
+    const patientsSection = document.getElementById("patientsSection");
+    const nurseSearchInp = document.getElementById("nurseSearchInp");
+    const patientSearchInp = document.getElementById("patientSearchInp");
+    const nursesTotalBadge = document.getElementById("nursesTotalBadge");
+    const patientsTotalBadge = document.getElementById("patientsTotalBadge");
+    const patientsBox = document.getElementById("patientsBox");
+
+    openNursesBtn.addEventListener("click", () => {
+      openNursesBtn.classList.add("active");
+      openPatientsBtn.classList.remove("active");
+      nursesSection.classList.remove("hidden");
+      patientsSection.classList.add("hidden");
+    });
+
+    openPatientsBtn.addEventListener("click", () => {
+      openPatientsBtn.classList.add("active");
+      openNursesBtn.classList.remove("active");
+      patientsSection.classList.remove("hidden");
+      nursesSection.classList.add("hidden");
+    });
 
     document.querySelectorAll("#statusTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -597,6 +692,8 @@
     });
     searchInp.addEventListener("input", renderOrders);
     payFilter.addEventListener("change", renderOrders);
+    nurseSearchInp.addEventListener("input", renderNursesList);
+    patientSearchInp.addEventListener("input", renderPatientsList);
 
     function sendWebhook(payload) {
       if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
@@ -608,8 +705,81 @@
     }
 
     function cleanup() {
-      [unsubOrders, unsubNurses, unsubRequests, unsubClinicBal].forEach((fn) => fn && fn());
-      unsubOrders = unsubNurses = unsubRequests = unsubClinicBal = null;
+      [unsubOrders, unsubNurses, unsubRequests, unsubClinicBal, unsubPatients].forEach((fn) => fn && fn());
+      unsubOrders = unsubNurses = unsubRequests = unsubClinicBal = unsubPatients = null;
+    }
+
+    function renderNursesList() {
+      nursesBox.innerHTML = "";
+      const q = nurseSearchInp.value.trim().toLowerCase();
+      let shown = 0;
+
+      latestNursesDocs.forEach((d) => {
+        const u = d.data();
+        const name = u.fullName || u.email || d.id;
+        const phone = u.phone || "-";
+        const emailVal = u.email || "-";
+        const address = u.address || "-";
+        if (q && !`${name} ${phone} ${emailVal} ${address}`.toLowerCase().includes(q)) return;
+
+        shown++;
+        const card = document.createElement("div");
+        card.className = "req";
+        const bal = Number(u.walletBalance || 0);
+        const statusText = u.approvalStatus === "approved" && u.active ? "Tasdiqlangan" : (u.approvalStatus || "pending");
+        card.innerHTML = `
+          <div class="row">
+            <strong style="color:#fff;">👩‍⚕️ ${name}</strong>
+            <div class="row" style="gap:6px;">
+              <span class="tag ${u.approvalStatus === "approved" ? "" : "pending"}">${statusText}</span>
+              <span class="tag ${u.cardLinked ? "" : "pending"}">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
+            </div>
+          </div>
+          <div class="muted">📞 Tel: ${phone} • 📧 ${emailVal} • 📍 Manzil: ${address}</div>
+          <div class="controls-bar" style="border-top:none; padding-top:0;">
+            <span class="muted">Balans: <strong style="color:var(--neon-mint); font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
+            <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
+            <button class="topupBtn" type="button">Balans +</button>
+          </div>`;
+        card.querySelector(".topupBtn").addEventListener("click", async () => {
+          const addAmt = Number(card.querySelector(".balInp").value || 0);
+          if (addAmt <= 0) return;
+          await updateDoc(doc(db, "users", d.id), { walletBalance: bal + addAmt });
+        });
+        nursesBox.appendChild(card);
+      });
+
+      if (shown === 0) nursesBox.textContent = "Hamshiralar topilmadi.";
+    }
+
+    function renderPatientsList() {
+      patientsBox.innerHTML = "";
+      const q = patientSearchInp.value.trim().toLowerCase();
+      let shown = 0;
+
+      latestPatientsDocs.forEach((d) => {
+        const p = d.data();
+        const name = p.fullName || "-";
+        const phone = p.phone || d.id;
+        const address = p.address || "-";
+        const allergyRaw = (p.allergy || "yo'q").trim();
+        const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+
+        if (q && !`${name} ${phone} ${address} ${allergyRaw}`.toLowerCase().includes(q)) return;
+
+        shown++;
+        const card = document.createElement("div");
+        card.className = "req";
+        card.innerHTML = `
+          <div class="row">
+            <strong style="color:#fff;">👤 ${name}</strong>
+            ${hasAllergy ? `<span class="tag allergy">⚠️ Allergiya: ${allergyRaw}</span>` : `<span class="tag blue">Allergiya: yo'q</span>`}
+          </div>
+          <div class="muted">📞 Tel: <strong>${phone}</strong> • 📍 Manzil: ${address}</div>`;
+        patientsBox.appendChild(card);
+      });
+
+      if (shown === 0) patientsBox.textContent = "Bemorlar topilmadi.";
     }
 
     function renderOrders() {
@@ -726,9 +896,9 @@
 
       unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
         const list = []; nurseChatMap = {}; nurseUidMap = {};
-        nursesBox.innerHTML = "";
-        if (qs.empty) { nursesBox.textContent = "Hamshiralar ro'yxati bo'sh."; }
+        latestNursesDocs = [];
         qs.forEach((d) => {
+          latestNursesDocs.push(d);
           const u = d.data();
           const name = u.fullName || u.email || d.id;
           if (u.active === true && u.approvalStatus === "approved") {
@@ -736,26 +906,18 @@
             nurseChatMap[name] = u.telegramChatId || "";
             nurseUidMap[name] = d.id;
           }
-          const card = document.createElement("div"); card.className = "req";
-          const bal = Number(u.walletBalance || 0);
-          card.innerHTML = `
-            <div class="row">
-              <strong style="color:#fff;">👩‍⚕️ ${name}</strong>
-              <span class="tag ${u.cardLinked ? '' : 'pending'}">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
-            </div>
-            <div class="controls-bar" style="border-top:none; padding-top:0;">
-              <span class="muted">Balans: <strong style="color:var(--neon-mint); font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
-              <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
-              <button class="topupBtn" type="button">Balans +</button>
-            </div>`;
-          card.querySelector(".topupBtn").addEventListener("click", async () => {
-            const addAmt = Number(card.querySelector(".balInp").value || 0);
-            if (addAmt <= 0) return;
-            await updateDoc(doc(db, "users", d.id), { walletBalance: bal + addAmt });
-          });
-          nursesBox.appendChild(card);
         });
-        nurses = list; renderOrders();
+        nursesTotalBadge.textContent = String(latestNursesDocs.length);
+        nurses = list;
+        renderNursesList();
+        renderOrders();
+      });
+
+      unsubPatients = onSnapshot(collection(db, "patient_profiles"), (qs) => {
+        latestPatientsDocs = [];
+        qs.forEach((d) => latestPatientsDocs.push(d));
+        patientsTotalBadge.textContent = String(latestPatientsDocs.length);
+        renderPatientsList();
       });
 
       unsubRequests = onSnapshot(query(collection(db, "approval_requests"), where("status", "==", "pending")), (qs) => {
