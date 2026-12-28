@@ -395,8 +395,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, addDoc, collection, query, where, getDocs, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { saveRoleSession, getSavedRoleSession, clearRoleSession } from "./auth-session.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -412,11 +413,14 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
     let unsubOrders = null, unsubNew = null, unsubUser = null;
     let currentUser = null;
+    let authRedirectTimer = null;
 
     const tabOrdersBtn = document.getElementById("tabOrdersBtn");
     const tabProfileBtn = document.getElementById("tabProfileBtn");
@@ -438,6 +442,7 @@
     });
 
     function cleanup() {
+      if (authRedirectTimer) { clearTimeout(authRedirectTimer); authRedirectTimer = null; }
       [unsubOrders, unsubNew, unsubUser].forEach((fn) => fn && fn());
       unsubOrders = unsubNew = unsubUser = null;
     }
@@ -553,6 +558,7 @@
 
     logoutBtn.addEventListener("click", async () => {
       cleanup();
+      clearRoleSession();
       await signOut(auth);
       window.location.replace("./login.html");
     });
@@ -561,6 +567,13 @@
       cleanup();
       currentUser = user;
       if (!user) {
+        const saved = getSavedRoleSession();
+        if (saved.role === "nurse") {
+          authRedirectTimer = setTimeout(() => {
+            if (!auth.currentUser) window.location.replace("./login.html");
+          }, 1500);
+          return;
+        }
         window.location.replace("./login.html");
         return;
       }
@@ -569,9 +582,9 @@
 
       if (snap.exists()) {
         const r = snap.data().role;
-        if (r === "direktor") { window.location.replace("./index.html"); return; }
-        if (r === "operator") { window.location.replace("./operator.html"); return; }
-        if (r === "patient") { window.location.replace("./bemor.html"); return; }
+        if (r === "direktor") { saveRoleSession("direktor", "./index.html"); window.location.replace("./index.html"); return; }
+        if (r === "operator") { saveRoleSession("operator", "./operator.html"); window.location.replace("./operator.html"); return; }
+        if (r === "patient") { saveRoleSession("patient", "./bemor.html"); window.location.replace("./bemor.html"); return; }
       }
 
       const tgId = tg?.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "";
@@ -584,9 +597,9 @@
         if (unsubOrders) { unsubOrders(); unsubOrders = null; }
         if (unsubNew) { unsubNew(); unsubNew = null; }
         const profile = docSnap.data() || {};
-        if (profile.role === "direktor") { window.location.replace("./index.html"); return; }
-        if (profile.role === "operator") { window.location.replace("./operator.html"); return; }
-        if (profile.role === "patient") { window.location.replace("./bemor.html"); return; }
+        if (profile.role === "direktor") { saveRoleSession("direktor", "./index.html"); window.location.replace("./index.html"); return; }
+        if (profile.role === "operator") { saveRoleSession("operator", "./operator.html"); window.location.replace("./operator.html"); return; }
+        if (profile.role === "patient") { saveRoleSession("patient", "./bemor.html"); window.location.replace("./bemor.html"); return; }
 
         const displayName = profile.fullName || profile.nickname || user.email;
         nurseName.textContent = displayName;
@@ -623,6 +636,7 @@
           return;
         }
 
+        saveRoleSession("nurse", "./hamshira.html");
         roleTag.textContent = "HAMSHIRA"; roleTag.className = "tag";
         pendingBanner.classList.add("hidden"); activeContent.classList.remove("hidden");
 
