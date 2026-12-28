@@ -691,8 +691,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, collection, query, orderBy, where, onSnapshot, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { saveRoleSession, getSavedRoleSession, clearRoleSession } from "./auth-session.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -708,6 +709,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     window.Telegram?.WebApp?.ready();
     window.Telegram?.WebApp?.expand();
 
@@ -721,6 +724,7 @@
     let latestPatientUsersDocs = [];
     let latestPatientProfilesDocs = [];
     let unsubOrders = null, unsubOperators = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null, unsubPatientUsers = null, unsubPatientProfiles = null;
+    let authRedirectTimer = null;
 
     let activeStatusFilter = "all";
     const searchInp = document.getElementById("searchInp");
@@ -835,6 +839,7 @@
     }
 
     function cleanup() {
+      if (authRedirectTimer) { clearTimeout(authRedirectTimer); authRedirectTimer = null; }
       [unsubOrders, unsubOperators, unsubNurses, unsubRequests, unsubClinicBal, unsubPatientUsers, unsubPatientProfiles].forEach((fn) => fn && fn());
       unsubOrders = unsubOperators = unsubNurses = unsubRequests = unsubClinicBal = unsubPatientUsers = unsubPatientProfiles = null;
     }
@@ -1075,11 +1080,23 @@
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
       catch (err) { loginErr.textContent = err.message; }
     });
-    logoutBtn.addEventListener("click", async () => { cleanup(); await signOut(auth); });
+    logoutBtn.addEventListener("click", async () => {
+      cleanup();
+      clearRoleSession();
+      await signOut(auth);
+      window.location.replace("./login.html");
+    });
 
     onAuthStateChanged(auth, async (user) => {
       cleanup();
       if (!user) {
+        const saved = getSavedRoleSession();
+        if (saved.role === "direktor") {
+          authRedirectTimer = setTimeout(() => {
+            if (!auth.currentUser) window.location.replace("./login.html");
+          }, 1500);
+          return;
+        }
         window.location.replace("./login.html");
         return;
       }
@@ -1087,10 +1104,12 @@
       const data = snap.data() || {};
       if (!snap.exists() || data.role !== "direktor" || data.active !== true || data.approvalStatus !== "approved") {
         loginErr.textContent = "Faqat tasdiqlangan direktor kira oladi.";
+        clearRoleSession();
         await signOut(auth);
         window.location.replace("./login.html");
         return;
       }
+      saveRoleSession("direktor", "./index.html");
       dirName.textContent = data.fullName || user.email;
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
 
