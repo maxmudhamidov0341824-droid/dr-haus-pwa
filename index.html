@@ -3,78 +3,428 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <title>DR.HAUS — Direktor paneli</title>
   <style>
     :root {
-      --bg: #07111f; --panel: rgba(15, 31, 52, 0.85); --border: rgba(110, 231, 183, 0.22);
-      --emerald: #10b981; --text: #e6f1ff; --muted: #94a3b8;
+      --bg: #060d18;
+      --bg-accent: #0c2b2e;
+      --panel: rgba(15, 23, 42, 0.72);
+      --panel-hover: rgba(20, 32, 56, 0.85);
+      --border: rgba(52, 211, 153, 0.16);
+      --border-strong: rgba(52, 211, 153, 0.35);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --radius: 20px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      margin: 0; min-height: 100vh; color: var(--text); padding: 20px;
-      background: radial-gradient(circle at 15% 15%, #0f3b3a 0%, var(--bg) 55%);
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px 16px 40px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+        radial-gradient(at 90% 20%, rgba(56, 189, 248, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
-    .glass { background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    a.navlink { text-decoration: none; color: var(--text); padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: rgba(7, 17, 31, 0.7); }
-    input, select, button { border-radius: 10px; border: 1px solid var(--border); padding: 9px 12px; font-size: 13.5px; background: rgba(7, 17, 31, 0.85); color: var(--text); }
-    button { background: var(--emerald); color: #04130e; font-weight: 700; border: none; cursor: pointer; }
-    button.secondary { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
-    .kpi { font-size: 22px; font-weight: 800; margin-top: 6px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: rgba(16,185,129,0.16); color: #6ee7b7; }
-    .tag.pending { background: rgba(245,158,11,0.18); color: #fcd34d; }
-    .order, .req { padding: 14px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-top: 12px; display: grid; gap: 10px; }
+
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* Glass Cards */
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .glass:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Navbar */
+    .navbar {
+      padding: 12px 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    a.navlink {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.2s ease;
+    }
+
+    a.navlink:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border);
+    }
+
+    a.navlink.active {
+      color: #042f2e;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 4px 14px var(--emerald-glow);
+    }
+
+    /* Layout Helpers */
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    /* Typography */
+    h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    /* KPI Cards */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--emerald), transparent);
+      opacity: 0.7;
+    }
+
+    .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+    .kpi-card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    /* Inputs & Buttons */
+    input, select, button {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      background: rgba(6, 13, 24, 0.75);
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    button {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-strong);
+    }
+
+    button.danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      box-shadow: none;
+    }
+
+    button.danger:hover {
+      background: rgba(244, 63, 94, 0.28);
+      color: #fff;
+    }
+
+    /* Badges / Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .tag.pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .tag.blue {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    /* Order & Request Items */
+    .order, .req {
+      padding: 16px;
+      background: rgba(6, 13, 24, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      margin-top: 12px;
+      display: grid;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .order:hover, .req:hover {
+      border-color: var(--border-strong);
+      background: rgba(10, 20, 36, 0.65);
+    }
+
+    .controls-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .qr-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(6, 13, 24, 0.4);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .qr-img {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Login Box */
+    .login-card {
+      max-width: 420px;
+      margin: 48px auto;
+      width: 100%;
+      text-align: center;
+    }
+
+    .login-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
     .hidden { display: none !important; }
+
+    /* Mobile Optimization */
+    @media (max-width: 640px) {
+      body { padding: 12px 10px 30px; }
+      .glass { padding: 16px; border-radius: 16px; }
+      .kpi { font-size: 20px; }
+      .controls-bar > * { flex: 1 1 140px; }
+      .qr-box { justify-content: center; text-align: center; }
+      .qr-box .row { justify-content: center !important; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="glass row" style="padding:12px 18px;">
-      <div class="row" style="gap:8px;">
-        <a class="navlink" href="./index.html">Direktor</a>
+    <!-- Top Navbar -->
+    <div class="glass navbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        DR.HAUS
+      </div>
+      <div class="nav-links">
+        <a class="navlink active" href="./index.html">Direktor</a>
         <a class="navlink" href="./operator.html">Operator</a>
         <a class="navlink" href="./hamshira.html">Hamshira</a>
         <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
       </div>
-      <button id="installBtn" class="secondary hidden" type="button">Ilovani o'rnatish</button>
+      <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
     </div>
 
-    <div id="loginCard" class="glass" style="max-width:420px;margin:24px auto;width:100%;">
-      <h2 style="margin:0 0 8px;">Direktor kirishi</h2>
-      <form id="loginForm" style="display:grid;gap:12px;">
-        <input id="email" type="email" value="direktor@drhaus.uz" required />
-        <input id="password" type="password" placeholder="Parol" required />
-        <button type="submit">Kirish</button>
+    <!-- Login Screen -->
+    <div id="loginCard" class="glass login-card">
+      <div class="login-icon">🏥</div>
+      <h2 style="margin-bottom: 6px;">Direktor kirishi</h2>
+      <p class="muted" style="margin: 0 0 20px;">DR.HAUS boshqaruv paneliga kirish</p>
+      <form id="loginForm" style="display:grid; gap:12px; text-align:left;">
+        <div>
+          <label class="muted" style="font-size:12px; margin-bottom:4px; display:block;">Elektron pochta</label>
+          <input id="email" type="email" value="direktor@drhaus.uz" required style="width:100%;" />
+        </div>
+        <div>
+          <label class="muted" style="font-size:12px; margin-bottom:4px; display:block;">Parol</label>
+          <input id="password" type="password" placeholder="••••••••" required style="width:100%;" />
+        </div>
+        <button type="submit" style="margin-top:6px; padding:12px;">Kirish</button>
       </form>
-      <div id="loginErr" class="muted" style="color:#fda4af;margin-top:10px;"></div>
+      <div id="loginErr" class="muted" style="color:#fda4af; margin-top:12px; font-weight:500;"></div>
     </div>
 
-    <div id="panel" class="hidden" style="display:grid;gap:16px;">
+    <!-- Main Dashboard -->
+    <div id="panel" class="hidden" style="display:grid; gap:20px;">
+      <!-- Header -->
       <div class="glass row">
-        <div><span class="tag">DIREKTOR</span><h2 id="dirName" style="margin:6px 0 0;">DR.HAUS</h2></div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="width:46px; height:46px; border-radius:14px; background:rgba(16,185,129,0.15); border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:20px;">👨‍⚕️</div>
+          <div>
+            <span class="tag">DIREKTOR PANELI</span>
+            <h2 id="dirName" style="margin-top:6px;">DR.HAUS</h2>
+          </div>
+        </div>
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
 
+      <!-- KPI Grid -->
       <div class="grid">
-        <div class="glass"><div class="muted">Ilova balansi (30% tushgan)</div><div class="kpi" id="kpiClinicBal">0 UZS</div></div>
-        <div class="glass"><div class="muted">Yakunlangan buyurtmalar jami</div><div class="kpi" id="kpiTotal">0 UZS</div></div>
-        <div class="glass"><div class="muted">Hamshira ulushi (70%)</div><div class="kpi" id="kpiNurse">0 UZS</div></div>
-        <div class="glass"><div class="muted">Klinika ulushi (30%)</div><div class="kpi" id="kpiClinic">0 UZS</div></div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">💰 Ilova balansi (30% tushgan)</div>
+          <div class="kpi" id="kpiClinicBal">0 UZS</div>
+        </div>
+        <div class="glass kpi-card blue">
+          <div class="kpi-label">📊 Yakunlangan buyurtmalar</div>
+          <div class="kpi" id="kpiTotal">0 UZS</div>
+        </div>
+        <div class="glass kpi-card amber">
+          <div class="kpi-label">👩‍⚕️ Hamshira ulushi (70%)</div>
+          <div class="kpi" id="kpiNurse">0 UZS</div>
+        </div>
+        <div class="glass kpi-card">
+          <div class="kpi-label">🏥 Klinika ulushi (30%)</div>
+          <div class="kpi" id="kpiClinic">0 UZS</div>
+        </div>
       </div>
 
+      <!-- QR Section -->
       <div class="glass">
         <div class="row">
           <div>
-            <h3 style="margin:0 0 4px;">DR.HAUS QR kod</h3>
-            <div class="muted">Telefon kamerasi yoki Telegram bilan ochish</div>
+            <h3>📱 DR.HAUS QR kod</h3>
+            <div class="muted" style="margin-top:2px;">Telefon kamerasi yoki Telegram orqali tezkor ochish</div>
           </div>
           <select id="qrTarget">
             <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/buyurtma.html">Bemor (Buyurtma)</option>
@@ -83,32 +433,38 @@
             <option value="https://t.me/r_haus_poliklinika_bot">Telegram bot</option>
           </select>
         </div>
-        <div class="row" style="justify-content:flex-start;margin-top:14px;gap:18px;">
-          <img id="qrImg" alt="QR" width="160" height="160" style="background:#fff;padding:8px;border-radius:12px;" />
-          <div style="display:grid;gap:8px;">
-            <div id="qrUrlText" class="muted" style="word-break:break-all;"></div>
+        <div class="qr-box">
+          <img id="qrImg" class="qr-img" alt="QR" width="150" height="150" />
+          <div style="display:grid; gap:10px; flex:1; min-width:200px;">
+            <div id="qrUrlText" class="muted" style="word-break:break-all; font-family:monospace; font-size:12.5px;"></div>
             <div class="row" style="justify-content:flex-start;">
-              <button id="copyQrBtn" class="secondary" type="button">Nusxalash</button>
-              <a id="dlQrBtn" class="navlink" download="dr-haus-qr.png">PNG yuklash</a>
+              <button id="copyQrBtn" class="secondary" type="button">📋 Nusxalash</button>
+              <a id="dlQrBtn" class="navlink" style="color:var(--text); border-color:var(--border);" download="dr-haus-qr.png">⬇️ PNG yuklash</a>
             </div>
-            <div id="qrMsg" class="muted"></div>
+            <div id="qrMsg" class="muted" style="color:#6ee7b7; font-weight:600;"></div>
           </div>
         </div>
       </div>
 
+      <!-- Approval Requests -->
       <div class="glass">
-        <div class="row"><h3 style="margin:0;">Hamshira tasdiqlash so'rovlari</h3><span class="tag pending" id="pendingCount">0 ta</span></div>
-        <div id="requestsBox" class="muted" style="margin-top:8px;">Yuklanmoqda...</div>
+        <div class="row" style="margin-bottom:8px;">
+          <h3>✅ Hamshira tasdiqlash so'rovlari</h3>
+          <span class="tag pending" id="pendingCount">0 ta</span>
+        </div>
+        <div id="requestsBox" class="muted">Yuklanmoqda...</div>
       </div>
 
+      <!-- Nurses & Balance -->
       <div class="glass">
-        <h3 style="margin:0 0 6px;">Hamshiralar va balans boshqaruvi</h3>
-        <div id="nursesBox" class="muted" style="margin-top:8px;">Yuklanmoqda...</div>
+        <h3 style="margin-bottom:8px;">👩‍⚕️ Hamshiralar va balans boshqaruvi</h3>
+        <div id="nursesBox" class="muted">Yuklanmoqda...</div>
       </div>
 
+      <!-- Orders -->
       <div class="glass">
-        <h3 style="margin:0 0 6px;">Barcha buyurtmalar</h3>
-        <div id="ordersBox">Yuklanmoqda...</div>
+        <h3 style="margin-bottom:8px;">📋 Barcha buyurtmalar</h3>
+        <div id="ordersBox" class="muted">Yuklanmoqda...</div>
       </div>
     </div>
   </div>
@@ -159,6 +515,9 @@
     function renderOrders() {
       if (!latestOrdersSnap) return;
       ordersBox.innerHTML = "";
+      if (latestOrdersSnap.empty) {
+        ordersBox.textContent = "Hozircha buyurtmalar yo'q.";
+      }
       let total = 0;
       latestOrdersSnap.forEach((d) => {
         const x = d.data();
@@ -173,20 +532,20 @@
         div.className = "order";
         div.innerHTML = `
           <div class="row">
-            <strong>${x.patientName || x.patient || "-"}</strong>
+            <strong style="font-size:15px; color:#fff;">👤 ${x.patientName || x.patient || "-"}</strong>
             <div class="row" style="gap:6px;">
-              <span class="tag">${holdLabel}</span>
-              <span class="tag">${payMethod}</span>
+              <span class="tag pending">${holdLabel}</span>
+              <span class="tag blue">${payMethod}</span>
               <span class="tag">${x.status || "new"}</span>
             </div>
           </div>
-          <div class="muted">Tel: ${x.phone || "-"} • Manzil: ${x.address || "-"} • Allergiya: ${x.allergy || "yo'q"}</div>
-          <div>${x.issue || x.drug || ""}</div>
-          <div class="muted">Qabul qilgan hamshira: <strong>${x.assignedNurseName || "Hali olinmagan"}</strong></div>
-          <div class="row" style="justify-content:flex-start;">
+          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} • ⚠️ Allergiya: ${x.allergy || "yo'q"}</div>
+          <div style="font-size:14px; color:#e2e8f0; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:10px;">${x.issue || x.drug || "Izoh yo'q"}</div>
+          <div class="muted">Qabul qilgan hamshira: <strong style="color:#6ee7b7;">${x.assignedNurseName || "Hali olinmagan"}</strong></div>
+          <div class="controls-bar">
             <select class="nurseSel">${options}</select>
             <select class="paySel">${payOptions}</select>
-            <input class="amtInp" type="number" min="0" value="${amt}" />
+            <input class="amtInp" type="number" min="0" value="${amt}" placeholder="Summa" />
             <button class="assignBtn" type="button">Biriktirish</button>
             <button class="delBtn danger" type="button">O'chirish</button>
           </div>`;
@@ -246,6 +605,7 @@
       unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
         const list = []; nurseChatMap = {}; nurseUidMap = {};
         nursesBox.innerHTML = "";
+        if (qs.empty) { nursesBox.textContent = "Hamshiralar ro'yxati bo'sh."; }
         qs.forEach((d) => {
           const u = d.data();
           const name = u.fullName || u.email || d.id;
@@ -258,11 +618,11 @@
           const bal = Number(u.walletBalance || 0);
           card.innerHTML = `
             <div class="row">
-              <strong>${name}</strong>
-              <span class="tag">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
+              <strong style="color:#fff;">👩‍⚕️ ${name}</strong>
+              <span class="tag ${u.cardLinked ? '' : 'pending'}">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
             </div>
-            <div class="row" style="justify-content:flex-start;">
-              <span class="muted">Balans: <strong>${bal.toLocaleString()} UZS</strong></span>
+            <div class="controls-bar" style="border-top:none; padding-top:0;">
+              <span class="muted">Balans: <strong style="color:#6ee7b7; font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
               <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
               <button class="topupBtn" type="button">Balans +</button>
             </div>`;
@@ -283,10 +643,10 @@
           const r = d.data();
           if (r.uid === user.uid) return;
           const div = document.createElement("div"); div.className = "req";
-          div.innerHTML = `<div class="row"><strong>${r.fullName || r.email || r.uid}</strong><span class="tag pending">HAMSHIRA</span></div>
+          div.innerHTML = `<div class="row"><strong style="color:#fff;">${r.fullName || r.email || r.uid}</strong><span class="tag pending">HAMSHIRA</span></div>
             <div class="row" style="justify-content:flex-start;">
-              <button class="approveBtn" type="button">Tasdiqlash</button>
-              <button class="rejectBtn danger" type="button">Rad etish</button>
+              <button class="approveBtn" type="button">✅ Tasdiqlash</button>
+              <button class="rejectBtn danger" type="button">❌ Rad etish</button>
             </div>`;
           div.querySelector(".approveBtn").addEventListener("click", async () => {
             await updateDoc(doc(db, "users", r.uid), { role: "nurse", approvalStatus: "approved", active: true, approvedAt: serverTimestamp(), approvedBy: user.uid });
@@ -317,7 +677,8 @@
     qrTarget.addEventListener("change", drawQr);
     document.getElementById("copyQrBtn").addEventListener("click", async () => {
       await navigator.clipboard.writeText(qrTarget.value).catch(() => {});
-      document.getElementById("qrMsg").textContent = "Nusxalandi.";
+      document.getElementById("qrMsg").textContent = "Havola nusxalandi!";
+      setTimeout(() => { document.getElementById("qrMsg").textContent = ""; }, 2500);
     });
     drawQr();
 
