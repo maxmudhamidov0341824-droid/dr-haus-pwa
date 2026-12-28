@@ -440,8 +440,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { saveRoleSession, getSavedRoleSession } from "./auth-session.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -457,6 +458,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
@@ -471,12 +474,20 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { currentPatientUid = ""; return; }
+      if (!user) {
+        currentPatientUid = "";
+        const saved = getSavedRoleSession();
+        if (saved.role === "patient") {
+          // Sessiya keshda bor; buyurtma formasi ishlashda davom etadi
+        }
+        return;
+      }
       currentPatientUid = user.uid;
       try {
         const snap = await getDoc(doc(db, "users", user.uid));
         if (snap.exists()) {
           const u = snap.data();
+          if (u.role === "patient") saveRoleSession("patient", "./bemor.html");
           if (u.fullName && !patientName.value) patientName.value = u.fullName;
           if (u.phone && !phone.value) phone.value = u.phone;
           if (u.address && !address.value) address.value = u.address;
