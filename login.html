@@ -129,7 +129,7 @@
       signOut
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-    import { saveRoleSession, getSavedRoleSession, clearRoleSession, redirectByRole } from "./auth-session.js";
+    import { saveRoleSession, getSavedRoleSession, clearRoleSession, redirectByRole, ROLE_PAGES } from "./auth-session.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
@@ -209,7 +209,7 @@
           await signOut(auth);
           return;
         }
-        saveRoleSession(data.role);
+        saveRoleSession(data.role, ROLE_PAGES[data.role] || "");
         redirectByRole(data.role, "login.html");
       } catch (_) {}
     });
@@ -289,7 +289,7 @@
             return;
           }
 
-          saveRoleSession("patient");
+          saveRoleSession("patient", ROLE_PAGES.patient);
           redirectByRole("patient", "login.html");
           return;
         }
@@ -323,7 +323,7 @@
           nickname: data.nickname || nickname
         }).catch(() => {});
 
-        saveRoleSession(data.role);
+        saveRoleSession(data.role, ROLE_PAGES[data.role] || "");
         redirectByRole(data.role, "login.html");
       } catch (err) {
         if (err.code === "auth/email-already-in-use") {
