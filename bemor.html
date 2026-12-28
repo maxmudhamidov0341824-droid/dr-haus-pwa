@@ -1,1 +1,353 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070514" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>DR.HAUS — Bemor profili</title>
+  <style>
+    :root {
+      --bg: #070514;
+      --panel: rgba(17, 13, 38, 0.78);
+      --neon-mint: #00f5d4;
+      --neon-violet: #a855f7;
+      --neon-blue: #00d2ff;
+      --neon-pink: #ff007f;
+      --neon-amber: #ffbe0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 20px;
+    }
 
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      padding: 20px 16px 40px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.2) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(0, 210, 255, 0.16) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(0, 245, 212, 0.14) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .navbar {
+      padding: 12px 18px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-color: rgba(0, 245, 212, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.5);
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--neon-mint);
+      box-shadow: 0 0 14px var(--neon-mint);
+    }
+
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    a.navlink {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    a.navlink.active {
+      color: #05020e;
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+    }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .layout { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+    .sec-mint { border-color: rgba(0, 245, 212, 0.35); }
+    .sec-blue { border-color: rgba(0, 210, 255, 0.35); }
+    .sec-violet { border-color: rgba(168, 85, 247, 0.35); }
+
+    h2 { margin: 0; font-size: 22px; font-weight: 800; }
+    h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    input, button {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 11px 14px;
+      font-size: 14px;
+      background: rgba(7, 5, 20, 0.85);
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus { border-color: var(--neon-blue); box-shadow: 0 0 12px rgba(0, 210, 255, 0.28); }
+
+    button {
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      color: #05020e;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(0, 245, 212, 0.15);
+      color: var(--neon-mint);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+    }
+
+    .tag.pending { background: rgba(255, 190, 11, 0.15); color: var(--neon-amber); border-color: rgba(255, 190, 11, 0.4); }
+    .tag.blue { background: rgba(0, 210, 255, 0.15); color: var(--neon-blue); border-color: rgba(0, 210, 255, 0.4); }
+    .tag.allergy { background: rgba(255, 0, 127, 0.2); color: #ff85c0; border-color: rgba(255, 0, 127, 0.55); }
+
+    .order-item {
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(7, 5, 20, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 700; color: #cbd5e1; text-transform: uppercase; }
+    .kpi { font-size: 23px; font-weight: 800; margin-top: 6px; color: var(--neon-mint); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="glass navbar">
+      <div class="brand"><span class="brand-dot"></span>DR.HAUS</div>
+      <div class="nav-links">
+        <a class="navlink" href="./index.html">Direktor</a>
+        <a class="navlink" href="./operator.html">Operator</a>
+        <a class="navlink" href="./hamshira.html">Hamshira</a>
+        <a class="navlink" href="./buyurtma.html">Buyurtma (Bemor)</a>
+        <a class="navlink active" href="./bemor.html">Profilim</a>
+      </div>
+    </div>
+
+    <div class="glass sec-mint row">
+      <div>
+        <span class="tag">BEMOR KABINETI</span>
+        <h2 id="profileTitle" style="margin-top:6px;">Shaxsiy profil</h2>
+        <div class="muted" id="profileSub">Ma'lumotlaringizni saqlang — buyurtma berishda avtomatik to'ldiriladi.</div>
+      </div>
+      <a class="navlink active" href="./buyurtma.html">+ Yangi buyurtma</a>
+    </div>
+
+    <div class="grid">
+      <div class="glass sec-blue">
+        <div class="kpi-label">Jami buyurtmalar</div>
+        <div class="kpi" id="kpiOrders">0</div>
+      </div>
+      <div class="glass sec-violet">
+        <div class="kpi-label">Yakunlangan</div>
+        <div class="kpi" id="kpiDone" style="color:#d8b4fe;">0</div>
+      </div>
+      <div class="glass sec-mint">
+        <div class="kpi-label">Sarflangan summa</div>
+        <div class="kpi" id="kpiSpent">0 so'm</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="glass sec-blue">
+        <h3 style="margin-bottom:12px;">👤 Profil ma'lumotlari</h3>
+        <form id="profileForm" style="display:grid;gap:12px;">
+          <input id="pName" placeholder="F.I.Sh" required />
+          <input id="pPhone" placeholder="Telefon (+998901234567)" required />
+          <input id="pAddress" placeholder="Doimiy manzil" required />
+          <input id="pAllergy" placeholder="Allergiya (bo'lmasa: yo'q)" />
+          <button type="submit">💾 Profilni saqlash</button>
+        </form>
+        <div id="saveMsg" class="muted" style="margin-top:12px;font-weight:600;"></div>
+      </div>
+
+      <div class="glass sec-violet">
+        <div class="row">
+          <h3>📋 Buyurtmalar tarixi</h3>
+          <span class="tag blue" id="historyCount">0 ta</span>
+        </div>
+        <div id="historyBox" class="muted" style="margin-top:12px;">Telefon raqamni kiriting va saqlang.</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
+      authDomain: "dr-haus-3239c.firebaseapp.com",
+      projectId: "dr-haus-3239c",
+      storageBucket: "dr-haus-3239c.firebasestorage.app",
+      messagingSenderId: "758728742150",
+      appId: "1:758728742150:web:ab1a7964f222d4b6b3ba87",
+      measurementId: "G-HF0PL9P9YC"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const STORAGE_KEY = "drhaus_patient_profile_v1";
+    const pName = document.getElementById("pName");
+    const pPhone = document.getElementById("pPhone");
+    const pAddress = document.getElementById("pAddress");
+    const pAllergy = document.getElementById("pAllergy");
+    const saveMsg = document.getElementById("saveMsg");
+    const historyBox = document.getElementById("historyBox");
+    let unsubOrders = null;
+
+    const normPhone = (s) => (s || "").replace(/[^\d+]/g, "").trim();
+
+    function subscribeOrders(phone) {
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+      const clean = normPhone(phone);
+      if (!clean) { historyBox.textContent = "Telefon raqam kiriting."; return; }
+
+      const q = query(collection(db, "orders"), where("phone", "==", clean));
+      unsubOrders = onSnapshot(q, (qs) => {
+        historyBox.innerHTML = "";
+        let totalCount = 0, doneCount = 0, spent = 0;
+        const docs = [];
+        qs.forEach((d) => docs.push({ id: d.id, ...d.data() }));
+        docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        docs.forEach((x) => {
+          totalCount++;
+          const amt = Number(x.amount || 0);
+          if (x.status === "completed") { doneCount++; spent += amt; }
+          const allergyRaw = (x.allergy || "").trim();
+          const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+
+          const div = document.createElement("div");
+          div.className = "order-item";
+          div.innerHTML = `
+            <div class="row">
+              <strong style="color:#fff;">${x.issue || "Muolaja"}</strong>
+              <div class="row" style="gap:6px;">
+                ${hasAllergy ? `<span class="tag allergy">⚠️ ${allergyRaw}</span>` : ""}
+                <span class="tag ${x.status === "completed" ? "" : "pending"}">${x.status || "new"}</span>
+              </div>
+            </div>
+            <div class="muted">📍 ${x.address || "-"} • 💳 ${x.paymentMethod || "Naqd"} • 👩‍⚕️ ${x.assignedNurseName || "Hamshira kutilmoqda"}</div>
+            <div style="font-weight:700;color:var(--neon-mint);">${amt.toLocaleString()} so'm</div>`;
+          historyBox.appendChild(div);
+        });
+
+        if (!totalCount) historyBox.textContent = "Bu telefon raqam bo'yicha buyurtmalar topilmadi.";
+        document.getElementById("historyCount").textContent = `${totalCount} ta`;
+        document.getElementById("kpiOrders").textContent = String(totalCount);
+        document.getElementById("kpiDone").textContent = String(doneCount);
+        document.getElementById("kpiSpent").textContent = `${spent.toLocaleString()} so'm`;
+      }, () => {
+        historyBox.textContent = "Tarixni o'qishda Firestore ruxsatini tekshiring.";
+      });
+    }
+
+    async function loadSaved() {
+      const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (local) {
+        pName.value = local.fullName || "";
+        pPhone.value = local.phone || "";
+        pAddress.value = local.address || "";
+        pAllergy.value = local.allergy || "";
+        if (local.fullName) document.getElementById("profileTitle").textContent = local.fullName;
+        if (local.phone) {
+          const docId = normPhone(local.phone).replace(/\+/g, "");
+          const snap = await getDoc(doc(db, "patient_profiles", docId)).catch(() => null);
+          if (snap?.exists()) {
+            const d = snap.data();
+            pName.value = d.fullName || pName.value;
+            pAddress.value = d.address || pAddress.value;
+            pAllergy.value = d.allergy || pAllergy.value;
+          }
+          subscribeOrders(local.phone);
+        }
+      }
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const profile = {
+        role: "patient",
+        fullName: pName.value.trim(),
+        phone: normPhone(pPhone.value),
+        address: pAddress.value.trim(),
+        allergy: pAllergy.value.trim() || "yo'q",
+        updatedAt: serverTimestamp()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      const docId = profile.phone.replace(/\+/g, "");
+      try {
+        await setDoc(doc(db, "patient_profiles", docId), profile, { merge: true });
+        saveMsg.style.color = "#00f5d4";
+        saveMsg.textContent = "✅ Profil saqlandi!";
+        document.getElementById("profileTitle").textContent = profile.fullName;
+        subscribeOrders(profile.phone);
+      } catch (err) {
+        saveMsg.style.color = "#ff85c0";
+        saveMsg.textContent = "Mahalliy saqlandi, Firestore xatosi: " + err.message;
+        subscribeOrders(profile.phone);
+      }
+    });
+
+    loadSaved();
+  </script>
+</body>
+</html>
