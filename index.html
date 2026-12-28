@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#070514" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -13,18 +13,16 @@
   <title>DR.HAUS — Direktor paneli</title>
   <style>
     :root {
-      --bg: #060d18;
-      --bg-accent: #0c2b2e;
-      --panel: rgba(15, 23, 42, 0.72);
-      --panel-hover: rgba(20, 32, 56, 0.85);
-      --border: rgba(52, 211, 153, 0.16);
-      --border-strong: rgba(52, 211, 153, 0.35);
-      --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.25);
-      --blue: #38bdf8;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --text: #f1f5f9;
+      --bg: #070514;
+      --panel: rgba(17, 13, 38, 0.78);
+      --panel-hover: rgba(25, 19, 52, 0.9);
+      --neon-mint: #00f5d4;
+      --neon-purple: #b5179e;
+      --neon-violet: #a855f7;
+      --neon-blue: #00d2ff;
+      --neon-pink: #ff007f;
+      --neon-amber: #ffbe0b;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --radius: 20px;
     }
@@ -41,33 +39,29 @@
       padding: 20px 16px 40px;
       background-color: var(--bg);
       background-image:
-        radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
-        radial-gradient(at 90% 20%, rgba(56, 189, 248, 0.12) 0px, transparent 45%),
-        radial-gradient(at 50% 90%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+        radial-gradient(at 0% 0%, rgba(168, 85, 247, 0.2) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(0, 210, 255, 0.16) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(0, 245, 212, 0.14) 0px, transparent 50%);
       background-attachment: fixed;
     }
 
     .wrap {
-      max-width: 1140px;
+      max-width: 1160px;
       margin: 0 auto;
       display: grid;
       gap: 20px;
     }
 
-    /* Glass Cards */
+    /* Base Glass Card */
     .glass {
       background: var(--panel);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: var(--radius);
       padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .glass:hover {
-      border-color: var(--border-strong);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: all 0.25s ease;
     }
 
     /* Navbar */
@@ -78,6 +72,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      border-color: rgba(0, 245, 212, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 245, 212, 0.08);
     }
 
     .brand {
@@ -85,17 +81,18 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.3px;
+      font-size: 17px;
+      letter-spacing: 0.6px;
       color: #fff;
+      text-shadow: 0 0 12px rgba(0, 245, 212, 0.5);
     }
 
     .brand-dot {
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 12px var(--emerald);
+      background: var(--neon-mint);
+      box-shadow: 0 0 14px var(--neon-mint), 0 0 24px var(--neon-mint);
     }
 
     .nav-links {
@@ -110,7 +107,7 @@
       color: var(--muted);
       padding: 8px 14px;
       border-radius: 12px;
-      border: 1px solid transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 13px;
       font-weight: 600;
       background: rgba(255, 255, 255, 0.03);
@@ -118,15 +115,16 @@
     }
 
     a.navlink:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.08);
-      border-color: var(--border);
+      color: #fff;
+      border-color: rgba(0, 210, 255, 0.5);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
     }
 
     a.navlink.active {
-      color: #042f2e;
-      background: linear-gradient(135deg, #34d399, #10b981);
-      box-shadow: 0 4px 14px var(--emerald-glow);
+      color: #05020e;
+      background: linear-gradient(135deg, var(--neon-mint), var(--neon-blue));
+      border-color: transparent;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
     }
 
     /* Layout Helpers */
@@ -144,106 +142,162 @@
       gap: 16px;
     }
 
-    /* Typography */
     h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
     h3 { margin: 0; font-size: 17px; font-weight: 700; }
     .muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
 
-    /* KPI Cards */
+    /* Cyberpunk Colored KPI Cards */
     .kpi-card {
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      border-width: 1px;
     }
 
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--emerald), transparent);
-      opacity: 0.7;
+    .kpi-mint {
+      background: linear-gradient(145deg, rgba(0, 245, 212, 0.14), rgba(17, 13, 38, 0.9));
+      border-color: rgba(0, 245, 212, 0.45);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.12);
     }
+    .kpi-mint .kpi { color: var(--neon-mint); text-shadow: 0 0 16px rgba(0, 245, 212, 0.4); }
 
-    .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
-    .kpi-card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+    .kpi-violet {
+      background: linear-gradient(145deg, rgba(168, 85, 247, 0.16), rgba(17, 13, 38, 0.9));
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.14);
+    }
+    .kpi-violet .kpi { color: #d8b4fe; text-shadow: 0 0 16px rgba(168, 85, 247, 0.45); }
+
+    .kpi-pink {
+      background: linear-gradient(145deg, rgba(255, 0, 127, 0.14), rgba(17, 13, 38, 0.9));
+      border-color: rgba(255, 0, 127, 0.45);
+      box-shadow: 0 0 24px rgba(255, 0, 127, 0.12);
+    }
+    .kpi-pink .kpi { color: #ff70b8; text-shadow: 0 0 16px rgba(255, 0, 127, 0.4); }
+
+    .kpi-blue {
+      background: linear-gradient(145deg, rgba(0, 210, 255, 0.15), rgba(17, 13, 38, 0.9));
+      border-color: rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 24px rgba(0, 210, 255, 0.12);
+    }
+    .kpi-blue .kpi { color: #7ce8ff; text-shadow: 0 0 16px rgba(0, 210, 255, 0.4); }
 
     .kpi-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
     .kpi {
       font-size: 24px;
       font-weight: 800;
-      color: #fff;
       letter-spacing: -0.5px;
     }
+
+    /* Section Glows */
+    .sec-blue { border-color: rgba(0, 210, 255, 0.35); box-shadow: 0 0 25px rgba(0, 210, 255, 0.08); }
+    .sec-amber { border-color: rgba(255, 190, 11, 0.35); box-shadow: 0 0 25px rgba(255, 190, 11, 0.08); }
+    .sec-violet { border-color: rgba(168, 85, 247, 0.35); box-shadow: 0 0 25px rgba(168, 85, 247, 0.08); }
+    .sec-mint { border-color: rgba(0, 245, 212, 0.35); box-shadow: 0 0 25px rgba(0, 245, 212, 0.08); }
 
     /* Inputs & Buttons */
     input, select, button {
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 10px 14px;
       font-size: 13.5px;
-      background: rgba(6, 13, 24, 0.75);
+      background: rgba(7, 5, 20, 0.85);
       color: var(--text);
       outline: none;
       transition: all 0.2s ease;
     }
 
     input:focus, select:focus {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.28);
     }
 
     button {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
-      font-weight: 700;
+      background: linear-gradient(135deg, var(--neon-mint), #00b4d8);
+      color: #05020e;
+      font-weight: 800;
       border: none;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.3);
     }
 
     button:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
-    }
-
-    button:active {
-      transform: translateY(0);
+      box-shadow: 0 0 22px rgba(0, 245, 212, 0.5);
     }
 
     button.secondary {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow: none;
     }
 
     button.secondary:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--neon-blue);
     }
 
     button.danger {
-      background: rgba(244, 63, 94, 0.15);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      box-shadow: none;
+      background: rgba(255, 0, 127, 0.16);
+      color: #ff85c0;
+      border: 1px solid rgba(255, 0, 127, 0.45);
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.15);
     }
 
     button.danger:hover {
-      background: rgba(244, 63, 94, 0.28);
+      background: rgba(255, 0, 127, 0.32);
       color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
     }
 
-    /* Badges / Tags */
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 14px 0 6px;
+      padding: 12px;
+      background: rgba(7, 5, 20, 0.55);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--neon-violet), var(--neon-pink));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+
+    /* Tags / Badges */
     .tag {
       display: inline-flex;
       align-items: center;
@@ -252,39 +306,45 @@
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.2px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      background: rgba(0, 245, 212, 0.15);
+      color: var(--neon-mint);
+      border: 1px solid rgba(0, 245, 212, 0.35);
     }
 
     .tag.pending {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(255, 190, 11, 0.15);
+      color: var(--neon-amber);
+      border-color: rgba(255, 190, 11, 0.4);
     }
 
     .tag.blue {
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(0, 210, 255, 0.15);
+      color: var(--neon-blue);
+      border-color: rgba(0, 210, 255, 0.4);
+    }
+
+    .tag.allergy {
+      background: rgba(255, 0, 127, 0.2);
+      color: #ff85c0;
+      border-color: rgba(255, 0, 127, 0.55);
+      box-shadow: 0 0 10px rgba(255, 0, 127, 0.25);
     }
 
     /* Order & Request Items */
     .order, .req {
       padding: 16px;
-      background: rgba(6, 13, 24, 0.45);
+      background: rgba(7, 5, 20, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
       margin-top: 12px;
       display: grid;
       gap: 12px;
-      transition: border-color 0.2s ease;
+      transition: all 0.2s ease;
     }
 
     .order:hover, .req:hover {
-      border-color: var(--border-strong);
-      background: rgba(10, 20, 36, 0.65);
+      border-color: rgba(0, 210, 255, 0.45);
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.1);
     }
 
     .controls-bar {
@@ -292,10 +352,11 @@
       gap: 10px;
       flex-wrap: wrap;
       align-items: center;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
     }
 
+    /* QR Box */
     .qr-box {
       display: flex;
       align-items: center;
@@ -303,16 +364,16 @@
       flex-wrap: wrap;
       margin-top: 16px;
       padding: 16px;
-      background: rgba(6, 13, 24, 0.4);
+      background: rgba(7, 5, 20, 0.55);
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(0, 210, 255, 0.2);
     }
 
     .qr-img {
-      background: #ffffff;
+      background: #fff;
       padding: 10px;
       border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.25);
     }
 
     /* Login Box */
@@ -321,24 +382,26 @@
       margin: 48px auto;
       width: 100%;
       text-align: center;
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.2);
     }
 
     .login-icon {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
       margin: 0 auto 14px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.2));
-      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.25), rgba(168, 85, 247, 0.25));
+      border: 1px solid var(--neon-mint);
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 26px;
     }
 
     .hidden { display: none !important; }
 
-    /* Mobile Optimization */
     @media (max-width: 640px) {
       body { padding: 12px 10px 30px; }
       .glass { padding: 16px; border-radius: 16px; }
@@ -366,11 +429,11 @@
       <button id="installBtn" class="secondary hidden" type="button">📲 Ilovani o'rnatish</button>
     </div>
 
-    <!-- Login Screen -->
+    <!-- Login Card -->
     <div id="loginCard" class="glass login-card">
-      <div class="login-icon">🏥</div>
-      <h2 style="margin-bottom: 6px;">Direktor kirishi</h2>
-      <p class="muted" style="margin: 0 0 20px;">DR.HAUS boshqaruv paneliga kirish</p>
+      <div class="login-icon">⚡</div>
+      <h2 style="margin-bottom:6px;">Direktor kirishi</h2>
+      <p class="muted" style="margin:0 0 20px;">DR.HAUS Cyberpunk boshqaruv paneli</p>
       <form id="loginForm" style="display:grid; gap:12px; text-align:left;">
         <div>
           <label class="muted" style="font-size:12px; margin-bottom:4px; display:block;">Elektron pochta</label>
@@ -382,15 +445,15 @@
         </div>
         <button type="submit" style="margin-top:6px; padding:12px;">Kirish</button>
       </form>
-      <div id="loginErr" class="muted" style="color:#fda4af; margin-top:12px; font-weight:500;"></div>
+      <div id="loginErr" class="muted" style="color:#ff85c0; margin-top:12px; font-weight:600;"></div>
     </div>
 
-    <!-- Main Dashboard -->
+    <!-- Main Panel -->
     <div id="panel" class="hidden" style="display:grid; gap:20px;">
       <!-- Header -->
-      <div class="glass row">
+      <div class="glass row sec-mint">
         <div style="display:flex; align-items:center; gap:14px;">
-          <div style="width:46px; height:46px; border-radius:14px; background:rgba(16,185,129,0.15); border:1px solid var(--border-strong); display:flex; align-items:center; justify-content:center; font-size:20px;">👨‍⚕️</div>
+          <div style="width:48px; height:48px; border-radius:14px; background:rgba(0,245,212,0.15); border:1px solid var(--neon-mint); box-shadow:0 0 16px rgba(0,245,212,0.25); display:flex; align-items:center; justify-content:center; font-size:22px;">👨‍⚕️</div>
           <div>
             <span class="tag">DIREKTOR PANELI</span>
             <h2 id="dirName" style="margin-top:6px;">DR.HAUS</h2>
@@ -399,32 +462,32 @@
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
 
-      <!-- KPI Grid -->
+      <!-- KPI Colored Cards -->
       <div class="grid">
-        <div class="glass kpi-card">
+        <div class="glass kpi-card kpi-mint">
           <div class="kpi-label">💰 Ilova balansi (30% tushgan)</div>
           <div class="kpi" id="kpiClinicBal">0 UZS</div>
         </div>
-        <div class="glass kpi-card blue">
+        <div class="glass kpi-card kpi-violet">
           <div class="kpi-label">📊 Yakunlangan buyurtmalar</div>
           <div class="kpi" id="kpiTotal">0 UZS</div>
         </div>
-        <div class="glass kpi-card amber">
+        <div class="glass kpi-card kpi-pink">
           <div class="kpi-label">👩‍⚕️ Hamshira ulushi (70%)</div>
           <div class="kpi" id="kpiNurse">0 UZS</div>
         </div>
-        <div class="glass kpi-card">
+        <div class="glass kpi-card kpi-blue">
           <div class="kpi-label">🏥 Klinika ulushi (30%)</div>
           <div class="kpi" id="kpiClinic">0 UZS</div>
         </div>
       </div>
 
-      <!-- QR Section -->
-      <div class="glass">
+      <!-- QR Code Section -->
+      <div class="glass sec-blue">
         <div class="row">
           <div>
             <h3>📱 DR.HAUS QR kod</h3>
-            <div class="muted" style="margin-top:2px;">Telefon kamerasi yoki Telegram orqali tezkor ochish</div>
+            <div class="muted" style="margin-top:2px;">Telefon kamerasi yoki Telegram bilan ochish</div>
           </div>
           <select id="qrTarget">
             <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/buyurtma.html">Bemor (Buyurtma)</option>
@@ -439,15 +502,15 @@
             <div id="qrUrlText" class="muted" style="word-break:break-all; font-family:monospace; font-size:12.5px;"></div>
             <div class="row" style="justify-content:flex-start;">
               <button id="copyQrBtn" class="secondary" type="button">📋 Nusxalash</button>
-              <a id="dlQrBtn" class="navlink" style="color:var(--text); border-color:var(--border);" download="dr-haus-qr.png">⬇️ PNG yuklash</a>
+              <a id="dlQrBtn" class="navlink" style="color:#fff; border-color:rgba(0,210,255,0.4);" download="dr-haus-qr.png">⬇️ PNG yuklash</a>
             </div>
-            <div id="qrMsg" class="muted" style="color:#6ee7b7; font-weight:600;"></div>
+            <div id="qrMsg" class="muted" style="color:var(--neon-mint); font-weight:600;"></div>
           </div>
         </div>
       </div>
 
       <!-- Approval Requests -->
-      <div class="glass">
+      <div class="glass sec-amber">
         <div class="row" style="margin-bottom:8px;">
           <h3>✅ Hamshira tasdiqlash so'rovlari</h3>
           <span class="tag pending" id="pendingCount">0 ta</span>
@@ -456,14 +519,34 @@
       </div>
 
       <!-- Nurses & Balance -->
-      <div class="glass">
+      <div class="glass sec-violet">
         <h3 style="margin-bottom:8px;">👩‍⚕️ Hamshiralar va balans boshqaruvi</h3>
         <div id="nursesBox" class="muted">Yuklanmoqda...</div>
       </div>
 
-      <!-- Orders -->
-      <div class="glass">
-        <h3 style="margin-bottom:8px;">📋 Barcha buyurtmalar</h3>
+      <!-- Orders with Filters & Search -->
+      <div class="glass sec-mint">
+        <div class="row">
+          <h3>📋 Barcha buyurtmalar</h3>
+          <span class="tag blue" id="orderCountBadge">0 ta</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="tab-group" id="statusTabs">
+            <button type="button" class="tab-btn active" data-status="all">Barchasi</button>
+            <button type="button" class="tab-btn" data-status="new">Yangi</button>
+            <button type="button" class="tab-btn" data-status="assigned">Biriktirilgan</button>
+            <button type="button" class="tab-btn" data-status="completed">Yakunlangan</button>
+          </div>
+          <input id="searchInp" type="search" placeholder="🔍 Ism, tel yoki manzil..." style="flex:1; min-width:190px;" />
+          <select id="payFilter">
+            <option value="all">Barcha to'lovlar</option>
+            <option value="Naqd">Naqd</option>
+            <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
+            <option value="Terminal">Terminal</option>
+          </select>
+        </div>
+
         <div id="ordersBox" class="muted">Yuklanmoqda...</div>
       </div>
     </div>
@@ -498,6 +581,22 @@
     let latestOrdersSnap = null;
     let unsubOrders = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null;
 
+    let activeStatusFilter = "all";
+    const searchInp = document.getElementById("searchInp");
+    const payFilter = document.getElementById("payFilter");
+    const orderCountBadge = document.getElementById("orderCountBadge");
+
+    document.querySelectorAll("#statusTabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#statusTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeStatusFilter = btn.dataset.status;
+        renderOrders();
+      });
+    });
+    searchInp.addEventListener("input", renderOrders);
+    payFilter.addEventListener("change", renderOrders);
+
     function sendWebhook(payload) {
       if (!TELEGRAM_WEBHOOK_URL || TELEGRAM_WEBHOOK_URL.startsWith("APPS_SCRIPT")) return;
       fetch(TELEGRAM_WEBHOOK_URL, {
@@ -515,33 +614,50 @@
     function renderOrders() {
       if (!latestOrdersSnap) return;
       ordersBox.innerHTML = "";
-      if (latestOrdersSnap.empty) {
-        ordersBox.textContent = "Hozircha buyurtmalar yo'q.";
-      }
       let total = 0;
+      let shownCount = 0;
+      const qText = searchInp.value.trim().toLowerCase();
+      const payVal = payFilter.value;
+
       latestOrdersSnap.forEach((d) => {
         const x = d.data();
         const amt = Number(x.amount || 0);
         if (x.status === "completed") total += amt;
+
+        const status = x.status || "new";
         const payMethod = x.paymentMethod || "Naqd";
+
+        if (activeStatusFilter !== "all" && status !== activeStatusFilter) return;
+        if (payVal !== "all" && payMethod !== payVal) return;
+        if (qText) {
+          const hay = `${x.patientName || x.patient || ""} ${x.phone || ""} ${x.address || ""} ${x.issue || ""}`.toLowerCase();
+          if (!hay.includes(qText)) return;
+        }
+
+        shownCount++;
         const choices = [...new Set([...nurses, ...(x.assignedNurseName ? [x.assignedNurseName] : [])])];
         const options = choices.map((n) => `<option value="${n}" ${x.assignedNurseName === n ? "selected" : ""}>${n}</option>`).join("");
         const payOptions = [...new Set([...PAYMENT_METHODS, payMethod])].map((m) => `<option value="${m}" ${payMethod === m ? "selected" : ""}>${m}</option>`).join("");
         const holdLabel = x.holdStatus === "settled" ? "30% balansga tushgan" : (x.holdStatus === "held" ? "30% ushlab turilibdi" : "30% kutilmoqda");
+
+        const allergyRaw = (x.allergy || "").trim();
+        const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+
         const div = document.createElement("div");
         div.className = "order";
         div.innerHTML = `
           <div class="row">
-            <strong style="font-size:15px; color:#fff;">👤 ${x.patientName || x.patient || "-"}</strong>
+            <strong style="font-size:15.5px; color:#fff;">👤 ${x.patientName || x.patient || "-"}</strong>
             <div class="row" style="gap:6px;">
+              ${hasAllergy ? `<span class="tag allergy">⚠️ Allergiya: ${allergyRaw}</span>` : ""}
               <span class="tag pending">${holdLabel}</span>
               <span class="tag blue">${payMethod}</span>
-              <span class="tag">${x.status || "new"}</span>
+              <span class="tag">${status}</span>
             </div>
           </div>
-          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} • ⚠️ Allergiya: ${x.allergy || "yo'q"}</div>
-          <div style="font-size:14px; color:#e2e8f0; background:rgba(255,255,255,0.03); padding:8px 12px; border-radius:10px;">${x.issue || x.drug || "Izoh yo'q"}</div>
-          <div class="muted">Qabul qilgan hamshira: <strong style="color:#6ee7b7;">${x.assignedNurseName || "Hali olinmagan"}</strong></div>
+          <div class="muted">📞 ${x.phone || "-"} • 📍 ${x.address || "-"} ${!hasAllergy ? "• Allergiya: yo'q" : ""}</div>
+          <div style="font-size:14px; color:#e2e8f0; background:rgba(255,255,255,0.04); padding:10px 12px; border-radius:10px; border-left:3px solid var(--neon-blue);">${x.issue || x.drug || "Izoh yo'q"}</div>
+          <div class="muted">Qabul qilgan hamshira: <strong style="color:var(--neon-mint);">${x.assignedNurseName || "Hali olinmagan"}</strong></div>
           <div class="controls-bar">
             <select class="nurseSel">${options}</select>
             <select class="paySel">${payOptions}</select>
@@ -573,6 +689,11 @@
         });
         ordersBox.appendChild(div);
       });
+
+      if (shownCount === 0) {
+        ordersBox.textContent = "Filtr bo'yicha buyurtmalar topilmadi.";
+      }
+      orderCountBadge.textContent = `${shownCount} ta`;
       kpiTotal.textContent = `${total.toLocaleString()} UZS`;
       kpiNurse.textContent = `${Math.round(total * 0.7).toLocaleString()} UZS`;
       kpiClinic.textContent = `${Math.round(total * 0.3).toLocaleString()} UZS`;
@@ -622,7 +743,7 @@
               <span class="tag ${u.cardLinked ? '' : 'pending'}">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
             </div>
             <div class="controls-bar" style="border-top:none; padding-top:0;">
-              <span class="muted">Balans: <strong style="color:#6ee7b7; font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
+              <span class="muted">Balans: <strong style="color:var(--neon-mint); font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
               <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
               <button class="topupBtn" type="button">Balans +</button>
             </div>`;
