@@ -2,11 +2,11 @@
   "name": "DR.HAUS — Uy hamshirasi",
   "short_name": "DR.HAUS",
   "description": "Uy sharoitida hamshiralik xizmati: direktor, operator, hamshira va bemor oynalari.",
-  "start_url": "./index.html",
+  "start_url": "./login.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07111f",
-  "theme_color": "#10b981",
+  "background_color": "#070514",
+  "theme_color": "#070514",
   "orientation": "portrait-primary",
   "icons": [
     {
