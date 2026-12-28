@@ -557,9 +557,9 @@
         <div id="requestsBox" class="muted">Yuklanmoqda...</div>
       </div>
 
-      <!-- 2 Clickable Directory Sections: Nurses & Patients -->
+      <!-- 3 Clickable Directory Sections: Nurses, Patients & Orders -->
       <div class="dir-tabs">
-        <button type="button" id="openNursesBtn" class="dir-tab-card active">
+        <button type="button" id="openNursesBtn" class="dir-tab-card">
           <div>
             <div class="kpi-label">👩‍⚕️ Ro'yxatdan o'tgan hamshiralar</div>
             <div class="muted" style="margin-top:4px;">F.I.Sh, tel, manzil, karta va balans</div>
@@ -574,10 +574,18 @@
           </div>
           <div class="dir-count" id="patientsTotalBadge" style="color:var(--neon-blue);">0</div>
         </button>
+
+        <button type="button" id="openOrdersBtn" class="dir-tab-card">
+          <div>
+            <div class="kpi-label">📋 Barcha buyurtmalar</div>
+            <div class="muted" style="margin-top:4px;">Filtr, qidiruv, biriktirish va o'chirish</div>
+          </div>
+          <div class="dir-count" id="ordersTotalBadge" style="color:#d8b4fe;">0</div>
+        </button>
       </div>
 
       <!-- Nurses Directory -->
-      <div id="nursesSection" class="glass sec-violet">
+      <div id="nursesSection" class="glass sec-violet hidden">
         <div class="row" style="margin-bottom:8px;">
           <h3>👩‍⚕️ Hamshiralar ro'yxati va balans boshqaruvi</h3>
           <input id="nurseSearchInp" type="search" placeholder="🔍 Ism, tel, manzil yoki email..." style="min-width:220px;" />
@@ -595,7 +603,7 @@
       </div>
 
       <!-- Orders with Filters & Search -->
-      <div class="glass sec-mint">
+      <div id="ordersSection" class="glass sec-mint hidden">
         <div class="row">
           <h3>📋 Barcha buyurtmalar</h3>
           <span class="tag blue" id="orderCountBadge">0 ta</span>
@@ -657,30 +665,40 @@
     const searchInp = document.getElementById("searchInp");
     const payFilter = document.getElementById("payFilter");
     const orderCountBadge = document.getElementById("orderCountBadge");
+    const ordersTotalBadge = document.getElementById("ordersTotalBadge");
 
     const openNursesBtn = document.getElementById("openNursesBtn");
     const openPatientsBtn = document.getElementById("openPatientsBtn");
+    const openOrdersBtn = document.getElementById("openOrdersBtn");
     const nursesSection = document.getElementById("nursesSection");
     const patientsSection = document.getElementById("patientsSection");
+    const ordersSection = document.getElementById("ordersSection");
     const nurseSearchInp = document.getElementById("nurseSearchInp");
     const patientSearchInp = document.getElementById("patientSearchInp");
     const nursesTotalBadge = document.getElementById("nursesTotalBadge");
     const patientsTotalBadge = document.getElementById("patientsTotalBadge");
     const patientsBox = document.getElementById("patientsBox");
 
-    openNursesBtn.addEventListener("click", () => {
-      openNursesBtn.classList.add("active");
-      openPatientsBtn.classList.remove("active");
-      nursesSection.classList.remove("hidden");
-      patientsSection.classList.add("hidden");
-    });
+    function setActiveDirectory(sectionName) {
+      const map = {
+        nurses: [openNursesBtn, nursesSection],
+        patients: [openPatientsBtn, patientsSection],
+        orders: [openOrdersBtn, ordersSection]
+      };
+      const isSameActive = map[sectionName][0].classList.contains("active");
 
-    openPatientsBtn.addEventListener("click", () => {
-      openPatientsBtn.classList.add("active");
-      openNursesBtn.classList.remove("active");
-      patientsSection.classList.remove("hidden");
-      nursesSection.classList.add("hidden");
-    });
+      [openNursesBtn, openPatientsBtn, openOrdersBtn].forEach((b) => b.classList.remove("active"));
+      [nursesSection, patientsSection, ordersSection].forEach((s) => s.classList.add("hidden"));
+
+      if (!isSameActive) {
+        map[sectionName][0].classList.add("active");
+        map[sectionName][1].classList.remove("hidden");
+      }
+    }
+
+    openNursesBtn.addEventListener("click", () => setActiveDirectory("nurses"));
+    openPatientsBtn.addEventListener("click", () => setActiveDirectory("patients"));
+    openOrdersBtn.addEventListener("click", () => setActiveDirectory("orders"));
 
     document.querySelectorAll("#statusTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -784,6 +802,7 @@
 
     function renderOrders() {
       if (!latestOrdersSnap) return;
+      ordersTotalBadge.textContent = String(latestOrdersSnap.size);
       ordersBox.innerHTML = "";
       let total = 0;
       let shownCount = 0;
