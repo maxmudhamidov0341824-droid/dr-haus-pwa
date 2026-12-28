@@ -120,7 +120,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBIBSkQWRrFZAs3qqidYz1YI14DRBhv5UM",
@@ -229,7 +229,8 @@
             approvalStatus: isNurse ? "pending" : "approved",
             active: !isNurse,
             walletBalance: 0,
-            createdAt: serverTimestamp()
+            createdAt: serverTimestamp(),
+            lastLoginAt: serverTimestamp()
           });
 
           if (isNurse) {
@@ -253,7 +254,8 @@
         }
 
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        const userRef = doc(db, "users", cred.user.uid);
+        const snap = await getDoc(userRef);
         if (!snap.exists()) {
           await signOut(auth);
           msg.textContent = "Profil topilmadi.";
@@ -272,9 +274,18 @@
           return;
         }
 
+        await updateDoc(userRef, {
+          lastLoginAt: serverTimestamp(),
+          nickname: data.nickname || nickname
+        }).catch(() => {});
+
         window.location.href = ROLE_HOME[data.role] || ROLE_HOME.patient;
       } catch (err) {
-        msg.textContent = "Xato: " + err.message;
+        if (err.code === "auth/email-already-in-use") {
+          msg.textContent = "Bu nickname band, boshqa nom tanlang.";
+        } else {
+          msg.textContent = "Xato: " + err.message;
+        }
       }
     });
   </script>
