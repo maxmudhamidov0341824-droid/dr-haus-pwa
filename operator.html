@@ -496,8 +496,9 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, collection, query, orderBy, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { saveRoleSession, getSavedRoleSession, clearRoleSession } from "./auth-session.js";
 
     const TELEGRAM_WEBHOOK_URL = "APPS_SCRIPT_WEB_APP_URL";
     const firebaseConfig = {
@@ -513,6 +514,8 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    await setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     window.Telegram?.WebApp?.ready();
     window.Telegram?.WebApp?.expand();
 
@@ -522,6 +525,7 @@
     let nurseUidMap = {};
     let latestOrdersSnap = null;
     let unsubOrders = null, unsubNurses = null;
+    let authRedirectTimer = null;
 
     const searchInp = document.getElementById("searchInp");
     const payFilter = document.getElementById("payFilter");
@@ -594,6 +598,7 @@
     }
 
     function cleanup() {
+      if (authRedirectTimer) { clearTimeout(authRedirectTimer); authRedirectTimer = null; }
       [unsubOrders, unsubNurses].forEach((fn) => fn && fn());
       unsubOrders = unsubNurses = null;
     }
@@ -721,18 +726,41 @@
       try { await signInWithEmailAndPassword(auth, email.value.trim(), password.value); }
       catch (err) { loginErr.textContent = err.message; }
     });
-    logoutBtn.addEventListener("click", async () => { cleanup(); await signOut(auth); });
+    logoutBtn.addEventListener("click", async () => {
+      cleanup();
+      clearRoleSession();
+      await signOut(auth);
+      panel.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+    });
 
     onAuthStateChanged(auth, async (user) => {
       cleanup();
-      if (!user) { panel.classList.add("hidden"); loginCard.classList.remove("hidden"); return; }
+      if (!user) {
+        const saved = getSavedRoleSession();
+        if (saved.role === "operator") {
+          authRedirectTimer = setTimeout(() => {
+            if (!auth.currentUser) {
+              panel.classList.add("hidden");
+              loginCard.classList.remove("hidden");
+            }
+          }, 1500);
+          return;
+        }
+        panel.classList.add("hidden");
+        loginCard.classList.remove("hidden");
+        return;
+      }
       const snap = await getDoc(doc(db, "users", user.uid));
       const data = snap.data() || {};
       const allowed = data.active === true && data.approvalStatus === "approved" && (data.role === "operator" || data.role === "direktor");
       if (!snap.exists() || !allowed) {
         loginErr.textContent = "Faqat tasdiqlangan operator yoki direktor kira oladi.";
-        await signOut(auth); return;
+        clearRoleSession();
+        await signOut(auth);
+        return;
       }
+      saveRoleSession(data.role, data.role === "direktor" ? "./index.html" : "./operator.html");
       opName.textContent = data.fullName || user.email;
       loginCard.classList.add("hidden"); panel.classList.remove("hidden");
 
