@@ -419,8 +419,8 @@
     /* Clickable Directory Sections */
     .dir-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
     }
     .dir-tab-card {
       text-align: left;
@@ -520,106 +520,138 @@
         <button id="logoutBtn" class="secondary" type="button">Chiqish</button>
       </div>
 
-      <!-- KPI Colored Cards -->
-      <div class="grid">
-        <div class="glass kpi-card kpi-mint">
-          <div class="kpi-label">💰 Ilova balansi (30% tushgan)</div>
-          <div class="kpi" id="kpiClinicBal">0 UZS</div>
-        </div>
-        <div class="glass kpi-card kpi-violet">
-          <div class="kpi-label">📊 Yakunlangan buyurtmalar</div>
-          <div class="kpi" id="kpiTotal">0 UZS</div>
-        </div>
-        <div class="glass kpi-card kpi-pink">
-          <div class="kpi-label">👩‍⚕️ Hamshira ulushi (70%)</div>
-          <div class="kpi" id="kpiNurse">0 UZS</div>
-        </div>
-        <div class="glass kpi-card kpi-blue">
-          <div class="kpi-label">🏥 Klinika ulushi (30%)</div>
-          <div class="kpi" id="kpiClinic">0 UZS</div>
-        </div>
-      </div>
-
-      <!-- Approval Requests -->
-      <div class="glass sec-amber">
-        <div class="row" style="margin-bottom:8px;">
-          <h3>✅ Hamshira tasdiqlash so'rovlari</h3>
-          <span class="tag pending" id="pendingCount">0 ta</span>
-        </div>
-        <div id="requestsBox" class="muted">Yuklanmoqda...</div>
-      </div>
-
-      <!-- 3 Clickable Directory Sections: Nurses, Patients & Orders -->
+      <!-- 4 Clickable Role Cabinets: Direktor, Operator, Hamshira, Bemorlar -->
       <div class="dir-tabs">
+        <button type="button" id="openDirectorBtn" class="dir-tab-card active">
+          <div>
+            <div class="kpi-label">👑 Direktor kabineti</div>
+            <div class="muted" style="margin-top:4px;">KPI, tasdiqlash va buyurtmalar</div>
+          </div>
+          <div class="dir-count" id="ordersTotalBadge" style="color:var(--neon-mint);">0</div>
+        </button>
+
+        <button type="button" id="openOperatorsBtn" class="dir-tab-card">
+          <div>
+            <div class="kpi-label">🎧 Operator kabineti</div>
+            <div class="muted" style="margin-top:4px;">Nickname, login, tel va kirish vaqti</div>
+          </div>
+          <div class="dir-count" id="operatorsTotalBadge" style="color:var(--neon-amber);">0</div>
+        </button>
+
         <button type="button" id="openNursesBtn" class="dir-tab-card">
           <div>
-            <div class="kpi-label">👩‍⚕️ Ro'yxatdan o'tgan hamshiralar</div>
-            <div class="muted" style="margin-top:4px;">F.I.Sh, tel, manzil, karta va balans</div>
+            <div class="kpi-label">👩‍⚕️ Hamshira kabineti</div>
+            <div class="muted" style="margin-top:4px;">Nickname, login, karta, balans, kirish</div>
           </div>
-          <div class="dir-count" id="nursesTotalBadge">0</div>
+          <div class="dir-count" id="nursesTotalBadge" style="color:#d8b4fe;">0</div>
         </button>
 
         <button type="button" id="openPatientsBtn" class="dir-tab-card">
           <div>
-            <div class="kpi-label">👥 Ro'yxatdan o'tgan bemorlar</div>
-            <div class="muted" style="margin-top:4px;">F.I.Sh, tel, manzil va allergiya</div>
+            <div class="kpi-label">👥 Bemorlar bo'limi</div>
+            <div class="muted" style="margin-top:4px;">Nickname, tel, manzil, allergiya</div>
           </div>
           <div class="dir-count" id="patientsTotalBadge" style="color:var(--neon-blue);">0</div>
         </button>
-
-        <button type="button" id="openOrdersBtn" class="dir-tab-card">
-          <div>
-            <div class="kpi-label">📋 Barcha buyurtmalar</div>
-            <div class="muted" style="margin-top:4px;">Filtr, qidiruv, biriktirish va o'chirish</div>
-          </div>
-          <div class="dir-count" id="ordersTotalBadge" style="color:#d8b4fe;">0</div>
-        </button>
       </div>
 
-      <!-- Nurses Directory -->
+      <!-- Direktor kabineti (KPI + Approval + Orders) -->
+      <div id="directorSection" style="display:grid; gap:20px;">
+        <div class="grid">
+          <div class="glass kpi-card kpi-mint">
+            <div class="kpi-label">💰 Ilova balansi (30% tushgan)</div>
+            <div class="kpi" id="kpiClinicBal">0 UZS</div>
+          </div>
+          <div class="glass kpi-card kpi-violet">
+            <div class="kpi-label">📊 Yakunlangan buyurtmalar</div>
+            <div class="kpi" id="kpiTotal">0 UZS</div>
+          </div>
+          <div class="glass kpi-card kpi-pink">
+            <div class="kpi-label">👩‍⚕️ Hamshira ulushi (70%)</div>
+            <div class="kpi" id="kpiNurse">0 UZS</div>
+          </div>
+          <div class="glass kpi-card kpi-blue">
+            <div class="kpi-label">🏥 Klinika ulushi (30%)</div>
+            <div class="kpi" id="kpiClinic">0 UZS</div>
+          </div>
+        </div>
+
+        <div class="glass sec-amber">
+          <div class="row" style="margin-bottom:8px;">
+            <h3>✅ Hamshira tasdiqlash so'rovlari</h3>
+            <span class="tag pending" id="pendingCount">0 ta</span>
+          </div>
+          <div id="requestsBox" class="muted">Yuklanmoqda...</div>
+        </div>
+
+        <div id="ordersSection" class="glass sec-mint">
+          <div class="row">
+            <h3>📋 Barcha buyurtmalar</h3>
+            <span class="tag blue" id="orderCountBadge">0 ta</span>
+          </div>
+
+          <div class="filter-bar">
+            <div class="tab-group" id="statusTabs">
+              <button type="button" class="tab-btn active" data-status="all">Barchasi</button>
+              <button type="button" class="tab-btn" data-status="new">Yangi</button>
+              <button type="button" class="tab-btn" data-status="assigned">Biriktirilgan</button>
+              <button type="button" class="tab-btn" data-status="completed">Yakunlangan</button>
+            </div>
+            <input id="searchInp" type="search" placeholder="🔍 Ism, tel yoki manzil..." style="flex:1; min-width:190px;" />
+            <select id="payFilter">
+              <option value="all">Barcha to'lovlar</option>
+              <option value="Naqd">Naqd</option>
+              <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
+              <option value="Terminal">Terminal</option>
+            </select>
+            <input id="dateFilter" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" title="Sana bo'yicha qidirish (dd-mm-yyyy)" style="width:132px;" />
+            <button id="clearDateBtn" class="secondary" type="button" title="Sanani tozalash">✕ Sana</button>
+          </div>
+
+          <div id="ordersBox" class="muted">Yuklanmoqda...</div>
+        </div>
+      </div>
+
+      <!-- Operator kabineti -->
+      <div id="operatorsSection" class="glass sec-amber hidden">
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <h3>🎧 Operator kabineti — ro'yxat va kirish vaqtlari</h3>
+            <div class="muted">Nickname, login/email, telefon va oxirgi kirgan vaqt</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <input id="operatorSearchInp" type="search" placeholder="🔍 Ism, nik, tel yoki login..." style="min-width:210px;" />
+            <a class="navlink active" href="./operator.html">Panelga o'tish →</a>
+          </div>
+        </div>
+        <div id="operatorsBox" class="muted">Yuklanmoqda...</div>
+      </div>
+
+      <!-- Hamshira kabineti -->
       <div id="nursesSection" class="glass sec-violet hidden">
         <div class="row" style="margin-bottom:8px;">
-          <h3>👩‍⚕️ Hamshiralar ro'yxati va balans boshqaruvi</h3>
-          <input id="nurseSearchInp" type="search" placeholder="🔍 Ism, tel, manzil yoki email..." style="min-width:220px;" />
+          <div>
+            <h3>👩‍⚕️ Hamshira kabineti — ro'yxat, balans va kirish vaqtlari</h3>
+            <div class="muted">Nickname, login/email, telefon, manzil, karta va balans</div>
+          </div>
+          <div class="row" style="gap:8px;">
+            <input id="nurseSearchInp" type="search" placeholder="🔍 Ism, nik, tel yoki login..." style="min-width:210px;" />
+            <a class="navlink active" href="./hamshira.html">Panelga o'tish →</a>
+          </div>
         </div>
         <div id="nursesBox" class="muted">Yuklanmoqda...</div>
       </div>
 
-      <!-- Patients Directory -->
+      <!-- Bemorlar bo'limi -->
       <div id="patientsSection" class="glass sec-blue hidden">
         <div class="row" style="margin-bottom:8px;">
-          <h3>👥 Bemorlar ro'yxati</h3>
-          <input id="patientSearchInp" type="search" placeholder="🔍 Ism, tel, manzil yoki allergiya..." style="min-width:220px;" />
+          <div>
+            <h3>👥 Bemorlar bo'limi — ro'yxat va ma'lumotlar</h3>
+            <div class="muted">Nickname, login/email, telefon, manzil, allergiya va kirish vaqti</div>
+          </div>
+          <input id="patientSearchInp" type="search" placeholder="🔍 Ism, nik, tel yoki allergiya..." style="min-width:220px;" />
         </div>
         <div id="patientsBox" class="muted">Yuklanmoqda...</div>
-      </div>
-
-      <!-- Orders with Filters & Search -->
-      <div id="ordersSection" class="glass sec-mint hidden">
-        <div class="row">
-          <h3>📋 Barcha buyurtmalar</h3>
-          <span class="tag blue" id="orderCountBadge">0 ta</span>
-        </div>
-
-        <div class="filter-bar">
-          <div class="tab-group" id="statusTabs">
-            <button type="button" class="tab-btn active" data-status="all">Barchasi</button>
-            <button type="button" class="tab-btn" data-status="new">Yangi</button>
-            <button type="button" class="tab-btn" data-status="assigned">Biriktirilgan</button>
-            <button type="button" class="tab-btn" data-status="completed">Yakunlangan</button>
-          </div>
-          <input id="searchInp" type="search" placeholder="🔍 Ism, tel yoki manzil..." style="flex:1; min-width:190px;" />
-          <select id="payFilter">
-            <option value="all">Barcha to'lovlar</option>
-            <option value="Naqd">Naqd</option>
-            <option value="Karta (Click/Payme)">Karta (Click/Payme)</option>
-            <option value="Terminal">Terminal</option>
-          </select>
-          <input id="dateFilter" type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" title="Sana bo'yicha qidirish (dd-mm-yyyy)" style="width:132px;" />
-          <button id="clearDateBtn" class="secondary" type="button" title="Sanani tozalash">✕ Sana</button>
-        </div>
-
-        <div id="ordersBox" class="muted">Yuklanmoqda...</div>
       </div>
     </div>
   </div>
@@ -636,6 +668,7 @@
       </div>
       <div style="margin-top:12px;">
         <select id="qrTarget" style="width:100%;">
+          <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/login.html">Kirish sahifasi (Barcha rollar)</option>
           <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/buyurtma.html">Bemor (Buyurtma)</option>
           <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/operator.html">Operator paneli</option>
           <option value="https://maxmudhamidov0341824-droid.github.io/dr-haus-pwa/hamshira.html">Hamshira kabineti</option>
@@ -683,9 +716,11 @@
     let nurseChatMap = {};
     let nurseUidMap = {};
     let latestOrdersSnap = null;
+    let latestOperatorsDocs = [];
     let latestNursesDocs = [];
-    let latestPatientsDocs = [];
-    let unsubOrders = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null, unsubPatients = null;
+    let latestPatientUsersDocs = [];
+    let latestPatientProfilesDocs = [];
+    let unsubOrders = null, unsubOperators = null, unsubNurses = null, unsubRequests = null, unsubClinicBal = null, unsubPatientUsers = null, unsubPatientProfiles = null;
 
     let activeStatusFilter = "all";
     const searchInp = document.getElementById("searchInp");
@@ -695,16 +730,26 @@
     const orderCountBadge = document.getElementById("orderCountBadge");
     const ordersTotalBadge = document.getElementById("ordersTotalBadge");
 
+    const openDirectorBtn = document.getElementById("openDirectorBtn");
+    const openOperatorsBtn = document.getElementById("openOperatorsBtn");
     const openNursesBtn = document.getElementById("openNursesBtn");
     const openPatientsBtn = document.getElementById("openPatientsBtn");
-    const openOrdersBtn = document.getElementById("openOrdersBtn");
+
+    const directorSection = document.getElementById("directorSection");
+    const operatorsSection = document.getElementById("operatorsSection");
     const nursesSection = document.getElementById("nursesSection");
     const patientsSection = document.getElementById("patientsSection");
-    const ordersSection = document.getElementById("ordersSection");
+
+    const operatorSearchInp = document.getElementById("operatorSearchInp");
     const nurseSearchInp = document.getElementById("nurseSearchInp");
     const patientSearchInp = document.getElementById("patientSearchInp");
+
+    const operatorsTotalBadge = document.getElementById("operatorsTotalBadge");
     const nursesTotalBadge = document.getElementById("nursesTotalBadge");
     const patientsTotalBadge = document.getElementById("patientsTotalBadge");
+
+    const operatorsBox = document.getElementById("operatorsBox");
+    const nursesBox = document.getElementById("nursesBox");
     const patientsBox = document.getElementById("patientsBox");
 
     function toLocalDdMmYyyy(createdAt) {
@@ -719,30 +764,37 @@
       return `${d}-${m}-${y}`;
     }
 
+    function formatLastLogin(ts) {
+      if (!ts) return "Hali kirmagan";
+      const d = typeof ts?.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(d.getTime())) return "Hali kirmagan";
+      return d.toLocaleString("uz-UZ", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
     function normalizeDateQuery(raw) {
       return raw.trim().replace(/[./]/g, "-");
     }
 
-    function setActiveDirectory(sectionName) {
+    function setActiveCabinet(name) {
       const map = {
+        director: [openDirectorBtn, directorSection],
+        operators: [openOperatorsBtn, operatorsSection],
         nurses: [openNursesBtn, nursesSection],
-        patients: [openPatientsBtn, patientsSection],
-        orders: [openOrdersBtn, ordersSection]
+        patients: [openPatientsBtn, patientsSection]
       };
-      const isSameActive = map[sectionName][0].classList.contains("active");
-
-      [openNursesBtn, openPatientsBtn, openOrdersBtn].forEach((b) => b.classList.remove("active"));
-      [nursesSection, patientsSection, ordersSection].forEach((s) => s.classList.add("hidden"));
-
-      if (!isSameActive) {
-        map[sectionName][0].classList.add("active");
-        map[sectionName][1].classList.remove("hidden");
-      }
+      [openDirectorBtn, openOperatorsBtn, openNursesBtn, openPatientsBtn].forEach((b) => b.classList.remove("active"));
+      [directorSection, operatorsSection, nursesSection, patientsSection].forEach((s) => s.classList.add("hidden"));
+      map[name][0].classList.add("active");
+      map[name][1].classList.remove("hidden");
     }
 
-    openNursesBtn.addEventListener("click", () => setActiveDirectory("nurses"));
-    openPatientsBtn.addEventListener("click", () => setActiveDirectory("patients"));
-    openOrdersBtn.addEventListener("click", () => setActiveDirectory("orders"));
+    openDirectorBtn.addEventListener("click", () => setActiveCabinet("director"));
+    openOperatorsBtn.addEventListener("click", () => setActiveCabinet("operators"));
+    openNursesBtn.addEventListener("click", () => setActiveCabinet("nurses"));
+    openPatientsBtn.addEventListener("click", () => setActiveCabinet("patients"));
 
     document.querySelectorAll("#statusTabs .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -769,6 +821,7 @@
       dateFilter.value = "";
       renderOrders();
     });
+    operatorSearchInp.addEventListener("input", renderOperatorsList);
     nurseSearchInp.addEventListener("input", renderNursesList);
     patientSearchInp.addEventListener("input", renderPatientsList);
 
@@ -782,8 +835,40 @@
     }
 
     function cleanup() {
-      [unsubOrders, unsubNurses, unsubRequests, unsubClinicBal, unsubPatients].forEach((fn) => fn && fn());
-      unsubOrders = unsubNurses = unsubRequests = unsubClinicBal = unsubPatients = null;
+      [unsubOrders, unsubOperators, unsubNurses, unsubRequests, unsubClinicBal, unsubPatientUsers, unsubPatientProfiles].forEach((fn) => fn && fn());
+      unsubOrders = unsubOperators = unsubNurses = unsubRequests = unsubClinicBal = unsubPatientUsers = unsubPatientProfiles = null;
+    }
+
+    function renderOperatorsList() {
+      operatorsBox.innerHTML = "";
+      const q = operatorSearchInp.value.trim().toLowerCase();
+      let shown = 0;
+
+      latestOperatorsDocs.forEach((d) => {
+        const u = d.data();
+        const name = u.fullName || u.nickname || u.email || d.id;
+        const nick = u.nickname || "-";
+        const phone = u.phone || "-";
+        const loginVal = u.email || "-";
+        const lastLogin = formatLastLogin(u.lastLoginAt);
+        if (q && !`${name} ${nick} ${phone} ${loginVal}`.toLowerCase().includes(q)) return;
+
+        shown++;
+        const card = document.createElement("div");
+        card.className = "req";
+        card.innerHTML = `
+          <div class="row">
+            <strong style="color:#fff;">🎧 ${name}</strong>
+            <div class="row" style="gap:6px;">
+              <span class="tag blue">@${nick}</span>
+              <span class="tag ${u.active === true ? "" : "pending"}">${u.active === true ? "Faol" : "Nofaol"}</span>
+            </div>
+          </div>
+          <div class="muted">Login: <strong style="color:#e2e8f0;">${loginVal}</strong> • 📞 ${phone} • 🕒 Oxirgi kirish: <strong style="color:var(--neon-mint);">${lastLogin}</strong></div>`;
+        operatorsBox.appendChild(card);
+      });
+
+      if (shown === 0) operatorsBox.textContent = "Operatorlar topilmadi.";
     }
 
     function renderNursesList() {
@@ -793,11 +878,13 @@
 
       latestNursesDocs.forEach((d) => {
         const u = d.data();
-        const name = u.fullName || u.email || d.id;
+        const name = u.fullName || u.nickname || u.email || d.id;
+        const nick = u.nickname || "-";
         const phone = u.phone || "-";
         const emailVal = u.email || "-";
         const address = u.address || "-";
-        if (q && !`${name} ${phone} ${emailVal} ${address}`.toLowerCase().includes(q)) return;
+        const lastLogin = formatLastLogin(u.lastLoginAt);
+        if (q && !`${name} ${nick} ${phone} ${emailVal} ${address}`.toLowerCase().includes(q)) return;
 
         shown++;
         const card = document.createElement("div");
@@ -808,11 +895,12 @@
           <div class="row">
             <strong style="color:#fff;">👩‍⚕️ ${name}</strong>
             <div class="row" style="gap:6px;">
+              <span class="tag blue">@${nick}</span>
               <span class="tag ${u.approvalStatus === "approved" ? "" : "pending"}">${statusText}</span>
               <span class="tag ${u.cardLinked ? "" : "pending"}">${u.cardLinked ? (u.cardProvider || "Karta") + " •••• " + (u.cardLast4 || "****") : "Karta ulanmagan"}</span>
             </div>
           </div>
-          <div class="muted">📞 Tel: ${phone} • 📧 ${emailVal} • 📍 Manzil: ${address}</div>
+          <div class="muted">Login: ${emailVal} • 📞 ${phone} • 📍 ${address} • 🕒 Oxirgi kirish: <strong style="color:var(--neon-mint);">${lastLogin}</strong></div>
           <div class="controls-bar" style="border-top:none; padding-top:0;">
             <span class="muted">Balans: <strong style="color:var(--neon-mint); font-size:14.5px;">${bal.toLocaleString()} UZS</strong></span>
             <input class="balInp" type="number" min="0" placeholder="Qo'shiladigan summa" style="width:180px;" />
@@ -832,27 +920,58 @@
     function renderPatientsList() {
       patientsBox.innerHTML = "";
       const q = patientSearchInp.value.trim().toLowerCase();
+
+      const merged = new Map();
+      latestPatientProfilesDocs.forEach((d) => {
+        const p = d.data();
+        merged.set(d.id, {
+          key: d.id,
+          fullName: p.fullName || "-",
+          nickname: p.nickname || "-",
+          email: p.email || "-",
+          phone: p.phone || d.id,
+          address: p.address || "-",
+          allergy: p.allergy || "yo'q",
+          lastLoginAt: p.lastLoginAt || null
+        });
+      });
+      latestPatientUsersDocs.forEach((d) => {
+        const u = d.data();
+        const prev = merged.get(d.id) || {};
+        merged.set(d.id, {
+          key: d.id,
+          fullName: u.fullName || prev.fullName || "-",
+          nickname: u.nickname || prev.nickname || "-",
+          email: u.email || prev.email || "-",
+          phone: u.phone || prev.phone || "-",
+          address: u.address || prev.address || "-",
+          allergy: u.allergy || prev.allergy || "yo'q",
+          lastLoginAt: u.lastLoginAt || prev.lastLoginAt || null
+        });
+      });
+
+      patientsTotalBadge.textContent = String(merged.size);
       let shown = 0;
 
-      latestPatientsDocs.forEach((d) => {
-        const p = d.data();
-        const name = p.fullName || "-";
-        const phone = p.phone || d.id;
-        const address = p.address || "-";
+      merged.forEach((p) => {
         const allergyRaw = (p.allergy || "yo'q").trim();
         const hasAllergy = allergyRaw && allergyRaw.toLowerCase() !== "yo'q" && allergyRaw.toLowerCase() !== "yoq";
+        const lastLogin = formatLastLogin(p.lastLoginAt);
 
-        if (q && !`${name} ${phone} ${address} ${allergyRaw}`.toLowerCase().includes(q)) return;
+        if (q && !`${p.fullName} ${p.nickname} ${p.email} ${p.phone} ${p.address} ${allergyRaw}`.toLowerCase().includes(q)) return;
 
         shown++;
         const card = document.createElement("div");
         card.className = "req";
         card.innerHTML = `
           <div class="row">
-            <strong style="color:#fff;">👤 ${name}</strong>
-            ${hasAllergy ? `<span class="tag allergy">⚠️ Allergiya: ${allergyRaw}</span>` : `<span class="tag blue">Allergiya: yo'q</span>`}
+            <strong style="color:#fff;">👤 ${p.fullName}</strong>
+            <div class="row" style="gap:6px;">
+              <span class="tag blue">@${p.nickname}</span>
+              ${hasAllergy ? `<span class="tag allergy">⚠️ Allergiya: ${allergyRaw}</span>` : `<span class="tag">Allergiya: yo'q</span>`}
+            </div>
           </div>
-          <div class="muted">📞 Tel: <strong>${phone}</strong> • 📍 Manzil: ${address}</div>`;
+          <div class="muted">Login: ${p.email} • 📞 <strong>${p.phone}</strong> • 📍 ${p.address} • 🕒 Oxirgi kirish: <strong style="color:var(--neon-mint);">${lastLogin}</strong></div>`;
         patientsBox.appendChild(card);
       });
 
@@ -980,6 +1099,13 @@
         kpiClinicBal.textContent = `${bal.toLocaleString()} UZS`;
       });
 
+      unsubOperators = onSnapshot(query(collection(db, "users"), where("role", "==", "operator")), (qs) => {
+        latestOperatorsDocs = [];
+        qs.forEach((d) => latestOperatorsDocs.push(d));
+        operatorsTotalBadge.textContent = String(latestOperatorsDocs.length);
+        renderOperatorsList();
+      });
+
       unsubNurses = onSnapshot(query(collection(db, "users"), where("role", "==", "nurse")), (qs) => {
         const list = []; nurseChatMap = {}; nurseUidMap = {};
         latestNursesDocs = [];
@@ -999,10 +1125,15 @@
         renderOrders();
       });
 
-      unsubPatients = onSnapshot(collection(db, "patient_profiles"), (qs) => {
-        latestPatientsDocs = [];
-        qs.forEach((d) => latestPatientsDocs.push(d));
-        patientsTotalBadge.textContent = String(latestPatientsDocs.length);
+      unsubPatientUsers = onSnapshot(query(collection(db, "users"), where("role", "==", "patient")), (qs) => {
+        latestPatientUsersDocs = [];
+        qs.forEach((d) => latestPatientUsersDocs.push(d));
+        renderPatientsList();
+      });
+
+      unsubPatientProfiles = onSnapshot(collection(db, "patient_profiles"), (qs) => {
+        latestPatientProfilesDocs = [];
+        qs.forEach((d) => latestPatientProfilesDocs.push(d));
         renderPatientsList();
       });
 
@@ -1013,7 +1144,8 @@
           const r = d.data();
           if (r.uid === user.uid) return;
           const div = document.createElement("div"); div.className = "req";
-          div.innerHTML = `<div class="row"><strong style="color:#fff;">${r.fullName || r.email || r.uid}</strong><span class="tag pending">HAMSHIRA</span></div>
+          div.innerHTML = `<div class="row"><strong style="color:#fff;">${r.fullName || r.nickname || r.email || r.uid}</strong><span class="tag pending">HAMSHIRA</span></div>
+            <div class="muted">Nik: @${r.nickname || "-"} • Tel: ${r.phone || "-"}</div>
             <div class="row" style="justify-content:flex-start;">
               <button class="approveBtn" type="button">✅ Tasdiqlash</button>
               <button class="rejectBtn danger" type="button">❌ Rad etish</button>
